@@ -182,6 +182,41 @@ export const createStyles = (theme: ITheme) =>
       flex: 1,
       lineHeight: 20,
     },
+
+    // PREREQUISITES CARD (100% FLAT)
+    prerequisitesCard: {
+      backgroundColor: `${theme.colors.primary}12`,
+      borderRadius: theme.radius.sm,
+      borderWidth: 1,
+      borderColor: `${theme.colors.primary}40`,
+      padding: theme.spacing.md,
+      gap: theme.spacing.xs,
+    },
+    prerequisitesHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: theme.spacing.sm,
+    },
+    prerequisitesTitle: {
+      ...theme.text("md", "semibold", theme.colors.text),
+    },
+    prerequisitesList: {
+      gap: theme.spacing.xs,
+      marginTop: theme.spacing.xs,
+    },
+    prerequisiteItem: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: theme.spacing.xs,
+      marginLeft: theme.spacing.xs,
+    },
+    prerequisiteBullet: {
+      ...theme.text("sm", "bold", theme.colors.primary),
+    },
+    prerequisiteText: {
+      ...theme.text("sm", "regular", theme.colors.textSecondary),
+      flex: 1,
+    },
     // REQUIREMENTS CARD
     requirementsCard: {
       backgroundColor: `${theme.colors.warning}0a`,

@@ -8,6 +8,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
   Award,
   BarChart2,
+  BookMarked,
   BookOpen,
   CheckCircle2,
   Clock,
@@ -344,16 +345,23 @@ export function CourseDetailsScreen() {
               </Text>
             </View>
 
-            {/* METHODOLOGY CALLOUT */}
-            <View style={styles.methodologySection}>
-              <Text style={styles.methodologyTitle}>Como vamos estudar</Text>
-              <Text style={styles.methodologyText}>
-                {pedagogicalSupportText}{" "}
-                <Text style={styles.methodologyLink} onPress={handleOpenMethodology}>
-                  Saiba mais
-                </Text>
-              </Text>
-            </View>
+            {/* PREREQUISITES */}
+            {course.prerequisites && course.prerequisites.length > 0 && (
+              <View style={styles.prerequisitesCard}>
+                <View style={styles.prerequisitesHeader}>
+                  <BookMarked size={18} color={theme.colors.primary} />
+                  <Text style={styles.prerequisitesTitle}>Antes de começar</Text>
+                </View>
+                <View style={styles.prerequisitesList}>
+                  {course.prerequisites.map((item, index) => (
+                    <View key={index} style={styles.prerequisiteItem}>
+                      <Text style={styles.prerequisiteBullet}>•</Text>
+                      <Text style={styles.prerequisiteText}>{item}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
 
             {/* LEARNING OBJECTIVES */}
             {course.learningObjectives && course.learningObjectives.length > 0 && (
@@ -371,6 +379,17 @@ export function CourseDetailsScreen() {
                 </View>
               </View>
             )}
+
+            {/* METHODOLOGY CALLOUT */}
+            <View style={styles.methodologySection}>
+              <Text style={styles.methodologyTitle}>Como vamos estudar</Text>
+              <Text style={styles.methodologyText}>
+                {pedagogicalSupportText}{" "}
+                <Text style={styles.methodologyLink} onPress={handleOpenMethodology}>
+                  Saiba mais
+                </Text>
+              </Text>
+            </View>
 
             {/* STATS LIST (2 COLUNAS) */}
             <View style={styles.statsList}>

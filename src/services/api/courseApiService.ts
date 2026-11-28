@@ -1,5 +1,6 @@
-import apiClient from "./apiClient";
 import { CourseDifficultyLevel, ICourse, ICourseMaterialsResponse } from "@/types/course";
+
+import apiClient from "./apiClient";
 
 export interface GetCoursesParams {
   category?: string;
@@ -25,14 +26,19 @@ export interface ICourseFeedbackResponse {
   createdAt: string;
 }
 
-const CDN_BASE_URL = process.env.EXPO_PUBLIC_CDN_URL || "https://cdn.saberespirita.app.br";
+const CDN_BASE_URL =
+  process.env.EXPO_PUBLIC_CDN_URL || "https://cdn.saberespirita.app.br";
 
 /**
  * Resolve URLs de mídias (imagens, áudios e vídeos) para a CDN Cloudflare REST se for relativo.
  */
 export function resolveCdnUrl(url?: string | null): string | undefined {
   if (!url) return undefined;
-  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:")) {
+  if (
+    url.startsWith("http://") ||
+    url.startsWith("https://") ||
+    url.startsWith("data:")
+  ) {
     return url;
   }
   const cleanPath = url.startsWith("/") ? url.slice(1) : url;
@@ -43,6 +49,29 @@ function normalizeMinGrade(value: any): number {
   const numeric = Number(value);
   if (!Number.isFinite(numeric)) return 70;
   return numeric > 0 && numeric <= 10 ? numeric * 10 : numeric;
+}
+
+function parseStringList(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value
+      .filter((item): item is string => typeof item === "string")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  if (typeof value === "string" && value.trim()) {
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter((item): item is string => typeof item === "string")
+          .map((item) => item.trim())
+          .filter(Boolean);
+      }
+    } catch {
+      return [];
+    }
+  }
+  return [];
 }
 
 function parseCertification(cert: any): ICourse["certification"] {
@@ -84,13 +113,25 @@ export const MOCK_NOSSO_LAR_COURSE: ICourse = {
   id: "nosso-lar-estudo-guiado",
   title: "Nosso Lar — Estudo Guiado",
   description:
-    "Estudo aprofundado da obra de André Luiz em diálogo permanente com a Codificação Kardequiana.",
+    "Um estudo guiado para ler Nosso Lar com profundidade e discernimento. Ao longo de 15 aulas que percorrem os 50 capítulos da obra de André Luiz (psicografia de Chico Xavier), examinamos cenas e conceitos em diálogo crítico com a Codificação Espírita — separando experiência narrada de princípio doutrinário, demarcando limites e conduzindo à transformação moral.",
+  prerequisites: [
+    "Leitura prévia da obra Nosso Lar, de André Luiz (psicografia de Francisco Cândido Xavier).",
+    "Conhecimento básico da Doutrina Espírita e familiaridade com O Livro dos Espíritos, pois a série não traz aulas introdutórias.",
+  ],
+  learningObjectives: [
+    "Percorrer os 50 capítulos de Nosso Lar em 15 aulas guiadas, com foco em leitura atenta e análise das cenas.",
+    "Distinguir relato de experiência particular dos princípios gerais sistematizados por Allan Kardec.",
+    "Dialogar criticamente entre a narrativa e a Codificação em temas como perturbação, prece, trabalho, hierarquia e causa e efeito.",
+    "Reconhecer os silêncios da obra e demarcar até onde a comparação legítima vai, sem generalizações.",
+    "Aplicar o Controle Universal do Ensino dos Espíritos na leitura madura de obras mediúnicas e na reforma íntima.",
+  ],
   order: 999,
   workloadMinutes: 730,
   difficultyLevel: "Intermediário",
   author: "André Luiz / Chico Xavier",
   lessonCount: 15,
   isPremium: true,
+  pedagogicalProfile: "formative",
   categoryId: "COMP",
   status: "DRAFT",
   allowNewEnrollments: true,
@@ -102,7 +143,7 @@ export const MOCK_NOSSO_LAR_COURSE: ICourse = {
   },
   hasForum: true,
   stats: {
-    exerciseCount: 0,
+    exerciseCount: 15,
     totalDurationMinutes: 730,
   },
 };
@@ -116,12 +157,14 @@ export const courseApiService = {
     const list: ICourse[] = (response.data || []).map((course) => ({
       ...course,
       categoryId:
-        course.categoryId ||
-        (course as any).category?.id ||
-        (course as any).category_id,
+        course.categoryId || (course as any).category?.id || (course as any).category_id,
       imageUrl:
-        typeof course.imageUrl === "string" ? resolveCdnUrl(course.imageUrl) : course.imageUrl,
+        typeof course.imageUrl === "string"
+          ? resolveCdnUrl(course.imageUrl)
+          : course.imageUrl,
       certification: parseCertification(course.certification),
+      learningObjectives: parseStringList(course.learningObjectives),
+      prerequisites: parseStringList(course.prerequisites),
     }));
 
     if (
@@ -144,11 +187,14 @@ export const courseApiService = {
     return (response.data || []).map((course) => ({
       ...course,
       categoryId:
-        course.categoryId ||
-        (course as any).category?.id ||
-        (course as any).category_id,
-      imageUrl: typeof course.imageUrl === "string" ? resolveCdnUrl(course.imageUrl) : course.imageUrl,
+        course.categoryId || (course as any).category?.id || (course as any).category_id,
+      imageUrl:
+        typeof course.imageUrl === "string"
+          ? resolveCdnUrl(course.imageUrl)
+          : course.imageUrl,
       certification: parseCertification(course.certification),
+      learningObjectives: parseStringList(course.learningObjectives),
+      prerequisites: parseStringList(course.prerequisites),
     }));
   },
 
@@ -164,15 +210,26 @@ export const courseApiService = {
     if (!response.data) return null;
 
     const rawCourse = response.data.course ? response.data.course : response.data;
-    const exerciseCount = response.data.exerciseCount ?? rawCourse.exerciseCount ?? rawCourse.stats?.exerciseCount ?? 0;
+    const exerciseCount =
+      response.data.exerciseCount ??
+      rawCourse.exerciseCount ??
+      rawCourse.stats?.exerciseCount ??
+      0;
     const hasForum = response.data.hasForum ?? rawCourse.hasForum ?? false;
-    const certification = parseCertification(rawCourse.certification ?? response.data.certification);
+    const certification = parseCertification(
+      rawCourse.certification ?? response.data.certification
+    );
 
     return {
       ...rawCourse,
-      imageUrl: typeof rawCourse.imageUrl === "string" ? resolveCdnUrl(rawCourse.imageUrl) : rawCourse.imageUrl,
+      imageUrl:
+        typeof rawCourse.imageUrl === "string"
+          ? resolveCdnUrl(rawCourse.imageUrl)
+          : rawCourse.imageUrl,
       certification,
       hasForum,
+      learningObjectives: parseStringList(rawCourse.learningObjectives),
+      prerequisites: parseStringList(rawCourse.prerequisites),
       stats: {
         ...(rawCourse.stats || {}),
         exerciseCount,
@@ -224,7 +281,12 @@ export const courseApiService = {
     const response = await apiClient.get<ICourseMaterialsResponse>(
       `/courses/${courseId}/materials`
     );
-    const data = response.data || { booklets: [], podcasts: [], reflections: [], meditations: [] };
+    const data = response.data || {
+      booklets: [],
+      podcasts: [],
+      reflections: [],
+      meditations: [],
+    };
 
     return {
       booklets: (data.booklets || []).map((b) => ({
@@ -249,4 +311,3 @@ export const courseApiService = {
     };
   },
 };
-

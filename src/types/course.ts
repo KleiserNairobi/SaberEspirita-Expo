@@ -6,6 +6,7 @@ export interface ICourse {
   description: string;
   order: number;
   learningObjectives?: string[];
+  prerequisites?: string[];
   workloadMinutes: number;
   difficultyLevel: CourseDifficultyLevel;
   author: string;
