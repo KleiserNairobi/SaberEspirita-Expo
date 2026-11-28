@@ -40,14 +40,25 @@ export const createStyles = (theme: ITheme) =>
       height: undefined,
     },
     gradientOverlay: {
-      ...StyleSheet.absoluteFillObject,
-      padding: theme.spacing.md,
-      justifyContent: "space-between",
+      position: "absolute",
+      bottom: 0,
+      left: 0,
+      right: 0,
+      height: "62%",
+      paddingHorizontal: theme.spacing.md,
+      paddingBottom: theme.spacing.sm + theme.spacing.xs,
+      justifyContent: "flex-end",
+      zIndex: 1,
     },
     topRow: {
+      position: "absolute",
+      top: theme.spacing.md,
+      left: theme.spacing.md,
+      right: theme.spacing.md,
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
+      zIndex: 2,
     },
     comingSoonBadge: {
       backgroundColor: theme.colors.warning,
@@ -71,7 +82,7 @@ export const createStyles = (theme: ITheme) =>
       gap: 2,
     },
     courseTitle: {
-      ...theme.text("lg", "semibold", "#FFFFFF"),
+      ...theme.text("lg", "semibold", theme.colors.onSecondary),
       textShadowColor: "rgba(0, 0, 0, 0.75)",
       textShadowOffset: { width: 0, height: 1 },
       textShadowRadius: 3,
@@ -86,6 +97,6 @@ export const createStyles = (theme: ITheme) =>
       marginTop: 4,
     },
     ctaText: {
-      ...theme.text("xs", "medium", theme.colors.primary),
+      ...theme.text("xs", "medium", theme.colors.onPrimary),
     },
   });

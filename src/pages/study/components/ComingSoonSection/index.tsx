@@ -160,6 +160,13 @@ export const ComingSoonSection = React.memo(function ComingSoonSection({
                 ? item.imageUrl
                 : require("@/assets/images/imgPhV.webp");
 
+          const trimmedDescription = (item.description || "").trim();
+          const firstSentence = trimmedDescription.match(/^[^.!?]+[.!?]/)?.[0]?.trim();
+          const shortDescription =
+            firstSentence && firstSentence.length <= 65
+              ? firstSentence
+              : trimmedDescription;
+
           return (
             <TouchableOpacity
               style={[styles.card, { width: cardWidth }]}
@@ -175,36 +182,36 @@ export const ComingSoonSection = React.memo(function ComingSoonSection({
                 cachePolicy="memory-disk"
               />
 
+              <View style={styles.topRow}>
+                <Animated.View
+                  style={[
+                    styles.comingSoonBadge,
+                    isDraft && { backgroundColor: theme.colors.muted },
+                    { transform: [{ scale: badgePulse }] },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.comingSoonText,
+                      isDraft && { color: theme.colors.background },
+                    ]}
+                  >
+                    {isDraft ? "Rascunho" : "Em breve"}
+                  </Text>
+                </Animated.View>
+
+                <Text style={styles.categoryPill}>{categoryName}</Text>
+              </View>
+
               <LinearGradient
                 colors={[
-                  "rgba(0, 0, 0, 0.35)",
-                  "rgba(0, 0, 0, 0.48)",
-                  "rgba(0, 0, 0, 0.88)",
+                  "transparent",
+                  "rgba(0, 0, 0, 0.22)",
+                  "rgba(0, 0, 0, 0.62)",
                 ]}
                 locations={[0, 0.45, 1]}
                 style={styles.gradientOverlay}
               >
-                <View style={styles.topRow}>
-                  <Animated.View
-                    style={[
-                      styles.comingSoonBadge,
-                      isDraft && { backgroundColor: theme.colors.muted },
-                      { transform: [{ scale: badgePulse }] },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.comingSoonText,
-                        isDraft && { color: theme.colors.background },
-                      ]}
-                    >
-                      {isDraft ? "Rascunho" : "Em breve"}
-                    </Text>
-                  </Animated.View>
-
-                  <Text style={styles.categoryPill}>{categoryName}</Text>
-                </View>
-
                 <View style={styles.bottomContent}>
                   <Text
                     style={styles.courseTitle}
@@ -213,13 +220,13 @@ export const ComingSoonSection = React.memo(function ComingSoonSection({
                   >
                     {item.title}
                   </Text>
-                  {item.author ? (
+                  {shortDescription ? (
                     <Text
                       style={styles.authorText}
                       numberOfLines={1}
                       ellipsizeMode="tail"
                     >
-                      {item.author}
+                      {shortDescription}
                     </Text>
                   ) : null}
 
@@ -227,7 +234,7 @@ export const ComingSoonSection = React.memo(function ComingSoonSection({
                     <Text style={styles.ctaText}>
                       {isDraft ? "Abrir curso" : "Conhecer detalhes"}
                     </Text>
-                    <ChevronRight size={14} color={theme.colors.primary} />
+                    <ChevronRight size={14} color={theme.colors.onPrimary} />
                   </View>
                 </View>
               </LinearGradient>
