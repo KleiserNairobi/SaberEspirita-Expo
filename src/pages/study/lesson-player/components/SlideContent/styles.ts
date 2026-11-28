@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+
 import { ITheme } from "@/configs/theme/types";
 
 export const createStyles = (theme: ITheme) =>
@@ -22,9 +23,9 @@ export const createStyles = (theme: ITheme) =>
       letterSpacing: 0.5,
     },
     slideTitle: {
-      ...theme.readingText("xl", "bold"),
+      ...theme.readingText("lg", "semibold", theme.colors.text),
       textAlign: "left",
-      marginBottom: theme.spacing.xs,
+      marginBottom: theme.spacing.sm,
       marginTop: theme.spacing.xs,
     },
   });

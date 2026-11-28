@@ -41,6 +41,7 @@ export function SlideContent({
   const fontSize = propFontSize ?? getFontSize();
   const calculatedLineHeight = getLineHeight();
   const titleSize = getTitleSize();
+  const slideTitleSize = Math.max(fontSize + 2, titleSize - 2);
   const quoteSize = getQuoteSize();
 
   // Memoiza a injeção do glossário para não reprocessar à toa a cada re-render
@@ -157,9 +158,8 @@ export function SlideContent({
         style={[
           styles.slideTitle,
           {
-            fontSize: titleSize,
-            lineHeight: Math.round(titleSize * 1.35),
-            textAlign: "left",
+            fontSize: slideTitleSize,
+            lineHeight: Math.round(slideTitleSize * 1.3),
           },
         ]}
       >

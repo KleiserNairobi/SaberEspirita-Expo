@@ -11,14 +11,13 @@ export const createStyles = (theme: ITheme) =>
     header: {
       paddingHorizontal: theme.spacing.md,
       paddingTop: theme.spacing.xs,
-      paddingBottom: theme.spacing.sm,
-      alignItems: "center",
+      paddingBottom: theme.spacing.xs,
+      alignItems: "flex-start",
       justifyContent: "center",
     },
     headerTitle: {
-      ...theme.text("md", "semibold"),
-      color: theme.colors.text,
-      textAlign: "center",
+      ...theme.readingText("xxl", "semibold", theme.colors.text),
+      textAlign: "left",
     },
     content: {
       flex: 1,

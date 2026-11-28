@@ -140,7 +140,7 @@ const createStyles = (theme: ITheme) =>
       flex: 1,
     },
     scrollContent: {
-      paddingHorizontal: theme.spacing.xs,
+      paddingHorizontal: 0,
       paddingTop: theme.spacing.md,
       paddingBottom: theme.spacing.xl,
     },

@@ -19,6 +19,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { getFooterVerticalPadding } from "@/utils/layout";
 
+import { AdaptiveReadingContainer } from "@/components/AdaptiveReadingContainer";
 import { BottomSheetMessage } from "@/components/BottomSheetMessage";
 import { BottomSheetMessageConfig } from "@/components/BottomSheetMessage/types";
 import { CommunityLevelUpModal } from "@/components/CommunityLevelUpModal";
@@ -91,7 +92,8 @@ export function LessonPlayerScreen() {
   const [matchedGlossaryWord, setMatchedGlossaryWord] = useState<string | undefined>();
 
   // Controle de Fonte e Preferências de Leitura
-  const { getFontSize, getTitleSize } = useReaderPreferencesStore();
+  const { getFontSize, getScreenTitleSize } = useReaderPreferencesStore();
+  const screenTitleSize = getScreenTitleSize();
   const readerPreferencesRef = useRef<BottomSheetModal>(null);
 
   const handleOpenPreferences = useCallback(() => {
@@ -648,15 +650,24 @@ export function LessonPlayerScreen() {
         showFavorite={false}
       />
 
-      {/* 2. Título da Aula abaixo da barra de ações (Escalável) */}
-      <View style={styles.header}>
-        <Text
-          style={[styles.headerTitle, { fontSize: getTitleSize() - 4 }]}
-          numberOfLines={1}
-        >
-          {lesson.title}
-        </Text>
-      </View>
+      {/* 2. Título da Aula abaixo da barra de ações (Alinhado à esquerda e escalável) */}
+      <AdaptiveReadingContainer>
+        <View style={styles.header}>
+          <Text
+            style={[
+              styles.headerTitle,
+              {
+                fontSize: screenTitleSize,
+                lineHeight: Math.round(screenTitleSize * 1.25),
+              },
+            ]}
+            numberOfLines={2}
+            ellipsizeMode="tail"
+          >
+            {lesson.title}
+          </Text>
+        </View>
+      </AdaptiveReadingContainer>
 
       {/* 3. Carrossel de Slides */}
       <FlatList
