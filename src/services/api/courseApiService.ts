@@ -109,52 +109,13 @@ function parseCertification(cert: any): ICourse["certification"] {
   };
 }
 
-export const MOCK_NOSSO_LAR_COURSE: ICourse = {
-  id: "nosso-lar-estudo-guiado",
-  title: "Nosso Lar — Estudo Guiado",
-  description:
-    "Um estudo guiado para ler Nosso Lar com profundidade e discernimento. Ao longo de 15 aulas que percorrem os 50 capítulos da obra de André Luiz (psicografia de Chico Xavier), examinamos cenas e conceitos em diálogo crítico com a Codificação Espírita — separando experiência narrada de princípio doutrinário, demarcando limites e conduzindo à transformação moral.",
-  prerequisites: [
-    "Leitura prévia da obra Nosso Lar, de André Luiz (psicografia de Francisco Cândido Xavier).",
-    "Conhecimento básico da Doutrina Espírita e familiaridade com O Livro dos Espíritos, pois a série não traz aulas introdutórias.",
-  ],
-  learningObjectives: [
-    "Percorrer os 50 capítulos de Nosso Lar em 15 aulas guiadas, com foco em leitura atenta e análise das cenas.",
-    "Distinguir relato de experiência particular dos princípios gerais sistematizados por Allan Kardec.",
-    "Dialogar criticamente entre a narrativa e a Codificação em temas como perturbação, prece, trabalho, hierarquia e causa e efeito.",
-    "Reconhecer os silêncios da obra e demarcar até onde a comparação legítima vai, sem generalizações.",
-    "Aplicar o Controle Universal do Ensino dos Espíritos na leitura madura de obras mediúnicas e na reforma íntima.",
-  ],
-  order: 999,
-  workloadMinutes: 730,
-  difficultyLevel: "Intermediário",
-  author: "André Luiz / Chico Xavier",
-  lessonCount: 15,
-  isPremium: true,
-  pedagogicalProfile: "formative",
-  categoryId: "COMP",
-  status: "DRAFT",
-  allowNewEnrollments: true,
-  certification: {
-    enabled: true,
-    minimumGrade: 70,
-    requiredLessonsPercent: 100,
-    requiredExercisesPercent: 100,
-  },
-  hasForum: true,
-  stats: {
-    exerciseCount: 15,
-    totalDurationMinutes: 730,
-  },
-};
-
 export const courseApiService = {
   /**
    * Obtém a lista de cursos com suporte a filtros.
    */
   async getCourses(params?: GetCoursesParams): Promise<ICourse[]> {
     const response = await apiClient.get<ICourse[]>("/courses", { params });
-    const list: ICourse[] = (response.data || []).map((course) => ({
+    return (response.data || []).map((course) => ({
       ...course,
       categoryId:
         course.categoryId || (course as any).category?.id || (course as any).category_id,
@@ -166,17 +127,6 @@ export const courseApiService = {
       learningObjectives: parseStringList(course.learningObjectives),
       prerequisites: parseStringList(course.prerequisites),
     }));
-
-    if (
-      !params?.category &&
-      !params?.searchTerm &&
-      !params?.difficultyLevel &&
-      !list.some((course) => course.id === MOCK_NOSSO_LAR_COURSE.id)
-    ) {
-      list.push(MOCK_NOSSO_LAR_COURSE);
-    }
-
-    return list;
   },
 
   /**
@@ -203,9 +153,6 @@ export const courseApiService = {
    */
   async getCourseById(courseId: string): Promise<ICourse | null> {
     if (!courseId) return null;
-    if (courseId.trim() === MOCK_NOSSO_LAR_COURSE.id) {
-      return MOCK_NOSSO_LAR_COURSE;
-    }
     const response = await apiClient.get<any>(`/courses/${courseId}`);
     if (!response.data) return null;
 
@@ -274,7 +221,7 @@ export const courseApiService = {
    * Obtém os materiais complementares vinculados ao curso (apostilas, podcasts, reflexões e meditações).
    */
   async getCourseMaterials(courseId: string): Promise<ICourseMaterialsResponse> {
-    if (!courseId || courseId.trim() === MOCK_NOSSO_LAR_COURSE.id) {
+    if (!courseId) {
       return { booklets: [], podcasts: [], reflections: [], meditations: [] };
     }
 

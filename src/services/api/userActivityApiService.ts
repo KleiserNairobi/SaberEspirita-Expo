@@ -67,22 +67,6 @@ export const userActivityApiService = {
   async getCourseProgress(courseId: string): Promise<IUserCourseProgress | null> {
     if (!courseId) return null;
     const cleanCourseId = courseId.trim();
-    if (
-      cleanCourseId === "nosso-lar-estudo-guiado" ||
-      cleanCourseId.includes("nosso-lar")
-    ) {
-      return {
-        courseId: cleanCourseId,
-        userId: "mock-user",
-        completedLessons: [],
-        exerciseResults: [],
-        lastLessonId: "NL-01",
-        certificateEligible: false,
-        certificateIssued: false,
-        startedAt: new Date(),
-        lastAccessedAt: new Date(),
-      };
-    }
     if (!Storage.loadString("jwt_token")) return null;
     try {
       const response = await apiClient.get<any>(
@@ -104,26 +88,6 @@ export const userActivityApiService = {
   ): Promise<IUserCourseProgress> {
     const cleanCourseId = courseId.trim();
     const cleanLessonId = lessonId.trim();
-
-    // Bypass de mock para permitir testes locais de conclusão das aulas mockadas
-    if (
-      cleanCourseId === "nosso-lar-estudo-guiado" ||
-      cleanCourseId.includes("nosso-lar") ||
-      cleanLessonId.includes("NL") ||
-      cleanLessonId.startsWith("LESSON-NL")
-    ) {
-      return {
-        courseId: cleanCourseId,
-        userId: "mock-user",
-        completedLessons: [cleanLessonId],
-        exerciseResults: [],
-        lastLessonId: cleanLessonId,
-        certificateEligible: false,
-        certificateIssued: false,
-        startedAt: new Date(),
-        lastAccessedAt: new Date(),
-      };
-    }
 
     const response = await apiClient.post<any>(
       `/user-activity/courses/progress/${cleanCourseId}/lessons/${cleanLessonId}/complete`

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { MOCK_NOSSO_LAR_COURSE, courseApiService } from "@/services/api/courseApiService";
+import { courseApiService } from "@/services/api/courseApiService";
 import { useIsAdmin } from "@/stores/authStore";
 import { ICourse, ICourseMaterialsResponse } from "@/types/course";
 
@@ -36,9 +36,6 @@ export function useCourses() {
     select: (courses) => {
       const list = courses || [];
       if (isAdmin) {
-        if (!list.some((c) => c.id === MOCK_NOSSO_LAR_COURSE.id)) {
-          return [...list, MOCK_NOSSO_LAR_COURSE];
-        }
         return list;
       }
       return list.filter((c) => c.status !== "DRAFT");
@@ -60,9 +57,6 @@ export function useFeaturedCourses() {
     select: (courses) => {
       const list = courses || [];
       if (isAdmin) {
-        if (!list.some((c) => c.id === MOCK_NOSSO_LAR_COURSE.id)) {
-          return [...list, MOCK_NOSSO_LAR_COURSE];
-        }
         return list;
       }
       return list.filter((c) => c.status !== "DRAFT");
