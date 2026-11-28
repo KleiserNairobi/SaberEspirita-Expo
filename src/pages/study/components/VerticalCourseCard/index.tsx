@@ -22,9 +22,9 @@ const DIFFICULTY_MAP: Record<string, string> = {
   beginner: "Iniciante",
   intermediate: "Intermediário",
   advanced: "Avançado",
-  INICIANTE: "Iniciante",
-  INTERMEDIARIO: "Intermediário",
-  AVANCADO: "Avançado",
+  iniciante: "Iniciante",
+  intermediario: "Intermediário",
+  avancado: "Avançado",
 };
 
 export const VerticalCourseCard = React.memo(function VerticalCourseCard({
@@ -40,11 +40,12 @@ export const VerticalCourseCard = React.memo(function VerticalCourseCard({
   const rawRating = Number(course.averageRating ?? course.rating ?? 0);
   const finalRating = Number.isFinite(rawRating) ? rawRating : 0;
 
-  const rawLevel = String(course.difficultyLevel || "").toLowerCase();
-  const displayLevel =
-    DIFFICULTY_MAP[course.difficultyLevel as string] ||
-    DIFFICULTY_MAP[rawLevel] ||
-    "Iniciante";
+  const normalizedLevel = String(course.difficultyLevel || "")
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  const displayLevel = DIFFICULTY_MAP[normalizedLevel] || "Iniciante";
 
   const imageSource =
     typeof course.imageUrl === "string" && course.imageUrl.trim().length > 0

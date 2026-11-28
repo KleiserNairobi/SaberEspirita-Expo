@@ -21,9 +21,6 @@ const DIFFICULTY_MAP: Record<string, string> = {
   beginner: "Iniciante",
   intermediate: "Intermediário",
   advanced: "Avançado",
-  INICIANTE: "Iniciante",
-  INTERMEDIARIO: "Intermediário",
-  AVANCADO: "Avançado",
   iniciante: "Iniciante",
   intermediario: "Intermediário",
   avancado: "Avançado",
@@ -38,11 +35,12 @@ export function CourseCard({ course, progress, onPress }: CourseCardProps) {
   const durationText = hours > 0 ? `${hours}h ${minutes}min` : `${minutes} min`;
   const pedagogicalProfile = getCoursePedagogicalProfile(course);
 
-  const rawLevel = String(course.difficultyLevel || "").toLowerCase();
-  const displayLevel =
-    DIFFICULTY_MAP[course.difficultyLevel as string] ||
-    DIFFICULTY_MAP[rawLevel] ||
-    "Iniciante";
+  const normalizedLevel = String(course.difficultyLevel || "")
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  const displayLevel = DIFFICULTY_MAP[normalizedLevel] || "Iniciante";
 
   const imageSource =
     typeof course.imageUrl === "string" && course.imageUrl.trim().length > 0
