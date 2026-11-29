@@ -34,6 +34,11 @@ export interface UserProfileDTO {
   photoUrl?: string | null;
   role?: string;
   isPremium?: boolean;
+  subscriptionProvider?: "GOOGLE_PLAY" | "APPLE" | "ASAAS" | "PROMOTIONAL" | string | null;
+  subscriptionStatus?: string | null;
+  subscriptionPlanName?: string | null;
+  subscriptionExpiresAt?: string | null;
+  subscriptionAutoRenew?: boolean | null;
   level?: number;
   totalAllTime?: number;
   totalThisWeek?: number;

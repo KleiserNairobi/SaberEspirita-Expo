@@ -1,22 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import Pdf from "react-native-pdf";
-import { SafeAreaView } from "react-native-safe-area-context";
+
+import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { ArrowLeft, BookOpen, Share2, ZoomIn } from "lucide-react-native";
+import { ArrowLeft, BookOpen, Lock, Share2, ZoomIn } from "lucide-react-native";
+import Pdf from "react-native-pdf";
+import { SafeAreaView } from "react-native-safe-area-context";
 
+import { ZoomableImage } from "@/components/ZoomableImage";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { AppStackParamList } from "@/routers/types";
 import apiClient from "@/services/api/apiClient";
-import { statsApiService } from "@/services/api/statsApiService";
 import { resolveCdnUrl } from "@/services/api/courseApiService";
-import { ZoomableImage } from "@/components/ZoomableImage";
+import { statsApiService } from "@/services/api/statsApiService";
+import { useIsPremium } from "@/stores/authStore";
 import { IBooklet } from "@/types/booklet";
 import { shareCertificate } from "@/utils/sharing";
 
@@ -50,20 +48,28 @@ export function BookletViewerScreen() {
     title: initialTitle,
     canShare,
     subtitle: customSubtitle,
+    isPremium: routeIsPremium,
   } = route.params || {};
 
+  const isPremiumUser = useIsPremium();
+  const [isBlocked, setIsBlocked] = useState<boolean>(
+    !canShare && Boolean(routeIsPremium) && !isPremiumUser
+  );
   const [booklet, setBooklet] = useState<IBooklet | null>(() => {
-    if (initialFileUrl) {
+    if (initialFileUrl && (canShare || !routeIsPremium)) {
       return {
         id: id || "booklet",
         title: initialTitle || "Guia Digital",
         fileUrl: resolveCdnUrl(initialFileUrl) || initialFileUrl,
+        isPremium: routeIsPremium,
       };
     }
     return null;
   });
 
-  const [isLoadingMetadata, setIsLoadingMetadata] = useState<boolean>(!initialFileUrl);
+  const [isLoadingMetadata, setIsLoadingMetadata] = useState<boolean>(
+    !canShare && ((Boolean(routeIsPremium) && isPremiumUser) || !initialFileUrl)
+  );
   const [isFileLoading, setIsFileLoading] = useState<boolean>(true);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(0);
@@ -72,11 +78,55 @@ export function BookletViewerScreen() {
 
   useEffect(() => {
     async function loadBooklet() {
-      if (initialFileUrl) {
+      if (canShare && initialFileUrl) {
+        setIsBlocked(false);
         setBooklet({
           id: id || "booklet",
           title: initialTitle || "Guia Digital",
           fileUrl: resolveCdnUrl(initialFileUrl) || initialFileUrl,
+        });
+        setIsLoadingMetadata(false);
+        return;
+      }
+
+      if (routeIsPremium && !isPremiumUser) {
+        setIsBlocked(true);
+        setIsLoadingMetadata(false);
+        setIsFileLoading(false);
+        return;
+      }
+
+      if (routeIsPremium && isPremiumUser && id) {
+        try {
+          setIsBlocked(false);
+          setIsLoadingMetadata(true);
+          setError(null);
+          const signedRes = await apiClient.get<{ url: string }>(
+            `/booklets/${id}/signed-url`
+          );
+          setBooklet({
+            id,
+            title: initialTitle || "Guia Digital",
+            fileUrl: signedRes.data.url,
+            isPremium: true,
+          });
+        } catch (err) {
+          console.warn("[BookletViewer] Erro ao obter URL assinada do material:", err);
+          setError("Não foi possível liberar o acesso seguro ao documento.");
+          setIsFileLoading(false);
+        } finally {
+          setIsLoadingMetadata(false);
+        }
+        return;
+      }
+
+      if (initialFileUrl && routeIsPremium === false) {
+        setIsBlocked(false);
+        setBooklet({
+          id: id || "booklet",
+          title: initialTitle || "Guia Digital",
+          fileUrl: resolveCdnUrl(initialFileUrl) || initialFileUrl,
+          isPremium: false,
         });
         setIsLoadingMetadata(false);
         return;
@@ -93,10 +143,26 @@ export function BookletViewerScreen() {
         setError(null);
         const res = await apiClient.get<IBooklet>(`/booklets/${id}`);
         if (res.data) {
-          setBooklet({
-            ...res.data,
-            fileUrl: resolveCdnUrl(res.data.fileUrl) || res.data.fileUrl,
-          });
+          if (res.data.isPremium && !isPremiumUser) {
+            setIsBlocked(true);
+            setIsFileLoading(false);
+            return;
+          }
+          setIsBlocked(false);
+          if (res.data.isPremium && isPremiumUser) {
+            const signedRes = await apiClient.get<{ url: string }>(
+              `/booklets/${id}/signed-url`
+            );
+            setBooklet({
+              ...res.data,
+              fileUrl: signedRes.data.url,
+            });
+          } else {
+            setBooklet({
+              ...res.data,
+              fileUrl: resolveCdnUrl(res.data.fileUrl) || res.data.fileUrl,
+            });
+          }
         } else {
           setError("Material não encontrado.");
         }
@@ -109,7 +175,7 @@ export function BookletViewerScreen() {
     }
 
     loadBooklet();
-  }, [id, initialFileUrl, initialTitle]);
+  }, [id, initialFileUrl, initialTitle, canShare, routeIsPremium, isPremiumUser]);
 
   // --- LOG DE USO E AUDITORIA (ANALYTICS) ---
   useEffect(() => {
@@ -187,7 +253,23 @@ export function BookletViewerScreen() {
           </View>
         )}
 
-        {error && !isLoadingMetadata && (
+        {isBlocked && !isLoadingMetadata && (
+          <View style={styles.errorContainer}>
+            <Lock size={44} color={theme.colors.warning} />
+            <Text style={[styles.errorText, { color: theme.colors.text }]}>
+              Este material é exclusivo para assinantes Premium.
+            </Text>
+            <TouchableOpacity
+              style={styles.retryButton}
+              onPress={() => navigation.goBack()}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.retryButtonText}>Voltar</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {error && !isBlocked && !isLoadingMetadata && (
           <View style={styles.errorContainer}>
             <BookOpen size={48} color={theme.colors.error} />
             <Text style={styles.errorText}>{error}</Text>
@@ -204,7 +286,7 @@ export function BookletViewerScreen() {
           </View>
         )}
 
-        {fileUrl && !error && (
+        {fileUrl && !error && !isBlocked && (
           <>
             {isImage ? (
               <>
@@ -264,4 +346,3 @@ export function BookletViewerScreen() {
 }
 
 export default BookletViewerScreen;
-

@@ -29,7 +29,8 @@ export interface ChatDailyLimitsResponse {
   dailyLimit: number;
   remainingMessages: number;
   remainingToday?: number;
-  remainingMonth?: number;
+  isUnlimited?: boolean;
+  requiresAuth?: boolean;
   resetsAt?: string;
 }
 
@@ -251,10 +252,10 @@ export const chatApiService = {
       return {
         canSend: true,
         messagesSentToday: 0,
-        dailyLimit: 10,
-        remainingMessages: 10,
-        remainingToday: 10,
-        remainingMonth: 300,
+        dailyLimit: 5,
+        remainingMessages: 5,
+        remainingToday: 5,
+        isUnlimited: false,
       };
     }
 
@@ -265,13 +266,14 @@ export const chatApiService = {
       ? (data.dailyScientificCount ?? 0)
       : (data.dailyEmotionalCount ?? 0);
 
-    const dailyLimit = data.dailyMaxLimit ?? 10;
+    const dailyLimit = data.dailyMaxLimit ?? 5;
+    const isUnlimited = Boolean(data.isUnlimited);
 
     const remaining = isScientific
       ? (data.remainingScientific ?? Math.max(0, dailyLimit - messagesSentToday))
       : (data.remainingEmotional ?? Math.max(0, dailyLimit - messagesSentToday));
 
-    const canSend = remaining > 0;
+    const canSend = isUnlimited || remaining > 0;
 
     return {
       canSend,
@@ -282,7 +284,7 @@ export const chatApiService = {
       dailyLimit,
       remainingMessages: remaining,
       remainingToday: remaining,
-      remainingMonth: remaining * 30,
+      isUnlimited,
       resetsAt: data.lastResetAt,
     };
   },

@@ -87,6 +87,7 @@ export type AppStackParamList = {
     title?: string;
     canShare?: boolean;
     subtitle?: string;
+    isPremium?: boolean;
   };
   Reflection: { id: string };
   DailyWisdom: { id?: string; moment?: string; wisdom?: IDailyWisdom; openMomentSelector?: boolean } | undefined;

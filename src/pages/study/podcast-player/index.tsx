@@ -7,6 +7,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
   Clock,
   Headphones,
+  Lock,
   Pause,
   Play,
   SkipBack,
@@ -28,7 +29,7 @@ import { AppStackParamList } from "@/routers/types";
 import { statsApiService } from "@/services/api/statsApiService";
 import { getCachedAudioUri } from "@/services/audio/audioCacheService";
 import { ensureTrackPlayerReady } from "@/services/audio/trackPlayerService";
-import { useAuth } from "@/stores/authStore";
+import { useAuth, useIsPremium } from "@/stores/authStore";
 import { usePodcastPlayerStore } from "@/stores/podcastPlayerStore";
 import { sharePodcast } from "@/utils/sharing";
 
@@ -55,12 +56,15 @@ export function PodcastPlayerScreen() {
 
   // Resolve a fonte do podcast: store (instantâneo) > fetch (fallback)
   const podcast = shouldFetch ? fetchedPodcast : cachedPodcast;
+  const isPremiumUser = useIsPremium();
+  const isLocked = Boolean(podcast?.isPremium) && !isPremiumUser;
 
   // --- CACHE LOCAL DE ÁUDIO (FileSystem) ---
   const [localAudioUri, setLocalAudioUri] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchLocalAudio() {
+      if (isLocked) return;
       if (podcast?.audioUrl) {
         try {
           const uri = await getCachedAudioUri(podcast.audioUrl);
@@ -72,7 +76,7 @@ export function PodcastPlayerScreen() {
       }
     }
     fetchLocalAudio();
-  }, [podcast?.audioUrl]);
+  }, [podcast?.audioUrl, isLocked]);
 
   // --- ESTADO DO TRACK PLAYER ---
   const { position, duration } = useProgress(500);
@@ -132,6 +136,7 @@ export function PodcastPlayerScreen() {
     let isActive = true;
 
     async function setupAndLoad() {
+      if (isLocked) return;
       if (localAudioUri && podcast) {
         try {
           await ensureTrackPlayerReady();
@@ -175,7 +180,7 @@ export function PodcastPlayerScreen() {
       setPlaying(false);
       TrackPlayer.reset().catch(() => {});
     };
-  }, [localAudioUri, podcast?.id]);
+  }, [localAudioUri, podcast?.id, isLocked]);
 
   // --- LOG DE USO (analytics) ---
   useEffect(() => {
@@ -238,12 +243,56 @@ export function PodcastPlayerScreen() {
     return `${m}:${s < 10 ? "0" : ""}${s}`;
   }
 
-  // --- ESTADOS DE CARREGAMENTO ---
+  // --- ESTADOS DE CARREGAMENTO E BLOQUEIO ---
   if ((isLoading && shouldFetch) || !podcast) {
     return (
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isLocked) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={["top"]}>
+        <View style={styles.loadingContainer}>
+          <Lock size={40} color={theme.colors.warning} />
+          <Text
+            style={[
+              styles.sectionTitle,
+              { marginTop: theme.spacing.md, textAlign: "center" },
+            ]}
+          >
+            Episódio exclusivo Premium
+          </Text>
+          <Text
+            style={[
+              styles.descriptionText,
+              {
+                textAlign: "center",
+                paddingHorizontal: theme.spacing.lg,
+                marginBottom: theme.spacing.lg,
+              },
+            ]}
+          >
+            Este podcast faz parte do acervo exclusivo para assinantes Premium.
+          </Text>
+          <TouchableOpacity
+            onPress={handleGoBack}
+            activeOpacity={0.8}
+            style={{
+              backgroundColor: theme.colors.primary,
+              paddingHorizontal: theme.spacing.lg,
+              paddingVertical: theme.spacing.sm,
+              borderRadius: theme.radius.sm,
+            }}
+          >
+            <Text style={{ ...theme.text("sm", "bold", theme.colors.onPrimary) }}>
+              Voltar
+            </Text>
+          </TouchableOpacity>
         </View>
       </SafeAreaView>
     );

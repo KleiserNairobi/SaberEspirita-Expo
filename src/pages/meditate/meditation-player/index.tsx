@@ -7,6 +7,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
   Clock,
   Headphones,
+  Lock,
   Pause,
   Play,
   SkipBack,
@@ -28,7 +29,7 @@ import { MeditateStackParamList } from "@/routers/types";
 import { statsApiService } from "@/services/api/statsApiService";
 import { getCachedAudioUri } from "@/services/audio/audioCacheService";
 import { ensureTrackPlayerReady } from "@/services/audio/trackPlayerService";
-import { useAuth } from "@/stores/authStore";
+import { useAuth, useIsPremium } from "@/stores/authStore";
 import { useMeditationPlayerStore } from "@/stores/meditationPlayerStore";
 import { shareMeditation } from "@/utils/sharing";
 
@@ -53,12 +54,15 @@ export function MeditationPlayerScreen() {
 
   // Resolve a fonte da meditação: store (instantâneo) > fetch (fallback)
   const meditation = shouldFetch ? fetchedMeditation : cachedMeditation;
+  const isPremiumUser = useIsPremium();
+  const isLocked = Boolean(meditation?.isPremium) && !isPremiumUser;
 
   // --- CACHE LOCAL DE ÁUDIO (FileSystem) ---
   const [localAudioUri, setLocalAudioUri] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchLocalAudio() {
+      if (isLocked) return;
       if (meditation?.audioUrl) {
         try {
           const uri = await getCachedAudioUri(meditation.audioUrl);
@@ -73,7 +77,7 @@ export function MeditationPlayerScreen() {
       }
     }
     fetchLocalAudio();
-  }, [meditation?.audioUrl]);
+  }, [meditation?.audioUrl, isLocked]);
 
   // --- ESTADO DO TRACK PLAYER (desacoplado do Ore) ---
   const { position, duration } = useProgress(500);
@@ -139,6 +143,7 @@ export function MeditationPlayerScreen() {
     let isActive = true;
 
     async function setupAndLoad() {
+      if (isLocked) return;
       if (localAudioUri && meditation) {
         try {
           await ensureTrackPlayerReady();
@@ -182,7 +187,7 @@ export function MeditationPlayerScreen() {
       setPlaying(false);
       TrackPlayer.reset().catch(() => {});
     };
-  }, [localAudioUri, meditation?.id]);
+  }, [localAudioUri, meditation?.id, isLocked]);
 
   // --- LOG DE USO (analytics) ---
   useEffect(() => {
@@ -250,12 +255,56 @@ export function MeditationPlayerScreen() {
     return `${m}:${s < 10 ? "0" : ""}${s}`;
   }
 
-  // --- ESTADOS DE CARREGAMENTO ---
+  // --- ESTADOS DE CARREGAMENTO E BLOQUEIO ---
   if ((isLoading && shouldFetch) || !meditation) {
     return (
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (isLocked) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={["top"]}>
+        <View style={styles.loadingContainer}>
+          <Lock size={40} color={theme.colors.warning} />
+          <Text
+            style={[
+              styles.sectionTitle,
+              { marginTop: theme.spacing.md, textAlign: "center" },
+            ]}
+          >
+            Meditação exclusiva Premium
+          </Text>
+          <Text
+            style={[
+              styles.descriptionText,
+              {
+                textAlign: "center",
+                paddingHorizontal: theme.spacing.lg,
+                marginBottom: theme.spacing.lg,
+              },
+            ]}
+          >
+            Esta meditação guiada faz parte do acervo exclusivo para assinantes Premium.
+          </Text>
+          <TouchableOpacity
+            onPress={handleGoBack}
+            activeOpacity={0.8}
+            style={{
+              backgroundColor: theme.colors.primary,
+              paddingHorizontal: theme.spacing.lg,
+              paddingVertical: theme.spacing.sm,
+              borderRadius: theme.radius.sm,
+            }}
+          >
+            <Text style={{ ...theme.text("sm", "bold", theme.colors.onPrimary) }}>
+              Voltar
+            </Text>
+          </TouchableOpacity>
         </View>
       </SafeAreaView>
     );

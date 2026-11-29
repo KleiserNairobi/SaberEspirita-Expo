@@ -1,10 +1,14 @@
-import { differenceInDays } from "date-fns";
-import { ChevronRight, Clock, Headphones, User } from "lucide-react-native";
 import React from "react";
+
 import { Text, TouchableOpacity, View } from "react-native";
 
+import { differenceInDays } from "date-fns";
+import { ChevronRight, Clock, Headphones, User } from "lucide-react-native";
+
 import { useAppTheme } from "@/hooks/useAppTheme";
+import { useIsPremium } from "@/stores/authStore";
 import { IMeditation } from "@/types/meditate";
+
 import { createStyles } from "./styles";
 
 interface MeditationCardProps {
@@ -18,8 +22,8 @@ export const MeditationCard = React.memo(function MeditationCard({
 }: MeditationCardProps) {
   const { theme } = useAppTheme();
   const styles = createStyles(theme);
-  // Simulação de check de premium pro futuro
-  const isLocked = meditation.isPremium;
+  const isPremiumUser = useIsPremium();
+  const isLocked = Boolean(meditation.isPremium) && !isPremiumUser;
 
   const isNew =
     meditation.createdAt && differenceInDays(new Date(), meditation.createdAt) <= 15;

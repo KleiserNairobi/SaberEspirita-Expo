@@ -28,6 +28,11 @@ export interface AppUser {
   photoURL: string | null;
   role?: string;
   isPremium?: boolean;
+  subscriptionProvider?: string | null;
+  subscriptionStatus?: string | null;
+  subscriptionPlanName?: string | null;
+  subscriptionExpiresAt?: string | null;
+  subscriptionAutoRenew?: boolean | null;
   emailVerified: boolean;
   reload?: () => Promise<void>;
 }
@@ -43,6 +48,11 @@ interface StoredUser {
   photoURL: string | null;
   role?: string;
   isPremium?: boolean;
+  subscriptionProvider?: string | null;
+  subscriptionStatus?: string | null;
+  subscriptionPlanName?: string | null;
+  subscriptionExpiresAt?: string | null;
+  subscriptionAutoRenew?: boolean | null;
   emailVerified: boolean;
 }
 
@@ -112,6 +122,11 @@ const profileToAppUser = (
   photoURL: profile?.photoUrl || profile?.photoURL || fallbackPhotoUrl || null,
   role: profile?.role || "user",
   isPremium: profile?.isPremium ?? false,
+  subscriptionProvider: profile?.subscriptionProvider ?? null,
+  subscriptionStatus: profile?.subscriptionStatus ?? null,
+  subscriptionPlanName: profile?.subscriptionPlanName ?? null,
+  subscriptionExpiresAt: profile?.subscriptionExpiresAt ?? null,
+  subscriptionAutoRenew: profile?.subscriptionAutoRenew ?? null,
   emailVerified: emailVerified,
   reload: async () => {},
 });
@@ -124,6 +139,11 @@ const userToStoredUser = (user: AppUser): StoredUser => ({
   photoURL: user.photoURL,
   role: user.role,
   isPremium: user.isPremium,
+  subscriptionProvider: user.subscriptionProvider ?? null,
+  subscriptionStatus: user.subscriptionStatus ?? null,
+  subscriptionPlanName: user.subscriptionPlanName ?? null,
+  subscriptionExpiresAt: user.subscriptionExpiresAt ?? null,
+  subscriptionAutoRenew: user.subscriptionAutoRenew ?? null,
   emailVerified: user.emailVerified,
 });
 

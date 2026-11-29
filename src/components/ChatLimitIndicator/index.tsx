@@ -6,14 +6,31 @@ import { useAppTheme } from "@/hooks/useAppTheme";
 
 interface ChatLimitIndicatorProps {
   remainingToday: number;
-  remainingMonth: number;
+  dailyLimit?: number;
+  isUnlimited?: boolean;
+  requiresAuth?: boolean;
 }
 
 export function ChatLimitIndicator({
   remainingToday,
-  remainingMonth,
+  dailyLimit = 5,
+  isUnlimited = false,
+  requiresAuth = false,
 }: ChatLimitIndicatorProps) {
   const { theme } = useAppTheme();
+
+  let label: string;
+  if (requiresAuth) {
+    label = `Entre ou crie sua conta gratuita para ter ${dailyLimit} mensagens/dia`;
+  } else if (isUnlimited) {
+    label = "Mensagens ilimitadas";
+  } else if (remainingToday <= 0) {
+    label = `Limite diário atingido (0 de ${dailyLimit} restantes hoje)`;
+  } else if (remainingToday === 1) {
+    label = `1 de ${dailyLimit} mensagens restantes hoje`;
+  } else {
+    label = `${remainingToday} de ${dailyLimit} mensagens restantes hoje`;
+  }
 
   return (
     <View
@@ -32,7 +49,7 @@ export function ChatLimitIndicator({
           ...theme.text("xs", "regular", theme.colors.textSecondary),
         }}
       >
-        {remainingToday} mensagens restantes hoje • {remainingMonth} este mês
+        {label}
       </Text>
     </View>
   );

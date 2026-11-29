@@ -16,6 +16,7 @@ import {
 import { useCourseMaterials } from "@/hooks/queries/useCourses";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { AppStackParamList } from "@/routers/types";
+import { useIsPremium } from "@/stores/authStore";
 import { usePodcastPlayerStore } from "@/stores/podcastPlayerStore";
 import { IBooklet } from "@/types/booklet";
 import { IMeditation } from "@/types/meditate";
@@ -43,6 +44,7 @@ export function CourseMaterialsTab({
   const styles = createStyles(theme);
   const navigation = useNavigation<NavigationProp>();
   const { setCurrentPodcast } = usePodcastPlayerStore();
+  const isPremiumUser = useIsPremium();
 
   const { data: materials, isLoading } = useCourseMaterials(courseId);
 
@@ -82,7 +84,7 @@ export function CourseMaterialsTab({
       onDisabledPress?.();
       return;
     }
-    if (booklet.isPremium) {
+    if (booklet.isPremium && !isPremiumUser) {
       onOpenPremiumModal?.(booklet.title);
       return;
     }
@@ -90,6 +92,7 @@ export function CourseMaterialsTab({
       id: booklet.id,
       fileUrl: booklet.fileUrl,
       title: booklet.title,
+      isPremium: booklet.isPremium,
     });
   }
 
@@ -98,7 +101,7 @@ export function CourseMaterialsTab({
       onDisabledPress?.();
       return;
     }
-    if (podcast.isPremium) {
+    if (podcast.isPremium && !isPremiumUser) {
       onOpenPremiumModal?.(podcast.title);
       return;
     }
@@ -111,7 +114,7 @@ export function CourseMaterialsTab({
       onDisabledPress?.();
       return;
     }
-    if (reflection.isPremium) {
+    if (reflection.isPremium && !isPremiumUser) {
       onOpenPremiumModal?.(reflection.title);
       return;
     }
@@ -123,7 +126,7 @@ export function CourseMaterialsTab({
       onDisabledPress?.();
       return;
     }
-    if (meditation.isPremium) {
+    if (meditation.isPremium && !isPremiumUser) {
       onOpenPremiumModal?.(meditation.title);
       return;
     }
@@ -156,7 +159,7 @@ export function CourseMaterialsTab({
                   {booklet.pageCount ? `(${booklet.pageCount} págs)` : ""}
                 </Text>
                 <View style={styles.itemRightAction}>
-                  {booklet.isPremium && (
+                  {booklet.isPremium && !isPremiumUser && (
                     <View style={styles.premiumTag}>
                       <Lock size={10} color={theme.colors.warning} />
                       <Text style={styles.premiumTagText}>Premium</Text>
@@ -196,7 +199,7 @@ export function CourseMaterialsTab({
                   {podcast.durationMinutes ? `(${podcast.durationMinutes} min)` : ""}
                 </Text>
                 <View style={styles.itemRightAction}>
-                  {podcast.isPremium && (
+                  {podcast.isPremium && !isPremiumUser && (
                     <View style={styles.premiumTag}>
                       <Lock size={10} color={theme.colors.warning} />
                       <Text style={styles.premiumTagText}>Premium</Text>
@@ -238,7 +241,7 @@ export function CourseMaterialsTab({
                     : ""}
                 </Text>
                 <View style={styles.itemRightAction}>
-                  {reflection.isPremium && (
+                  {reflection.isPremium && !isPremiumUser && (
                     <View style={styles.premiumTag}>
                       <Lock size={10} color={theme.colors.warning} />
                       <Text style={styles.premiumTagText}>Premium</Text>
@@ -280,7 +283,7 @@ export function CourseMaterialsTab({
                     : ""}
                 </Text>
                 <View style={styles.itemRightAction}>
-                  {meditation.isPremium && (
+                  {meditation.isPremium && !isPremiumUser && (
                     <View style={styles.premiumTag}>
                       <Lock size={10} color={theme.colors.warning} />
                       <Text style={styles.premiumTagText}>Premium</Text>

@@ -1,35 +1,38 @@
-import React, { useRef, useEffect, useCallback } from "react";
-import { View, FlatList, Text, Platform, KeyboardAvoidingView } from "react-native";
-import { useRoute } from "@react-navigation/native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import React, { useCallback, useEffect, useRef } from "react";
+
+import { FlatList, KeyboardAvoidingView, Platform, Text, View } from "react-native";
+
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useQueryClient } from "@tanstack/react-query";
 import { StatusBar } from "expo-status-bar";
 import { Compass } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { BottomSheetMessage } from "@/components/BottomSheetMessage";
+import { BottomSheetMessageConfig } from "@/components/BottomSheetMessage/types";
+import { ChatLimitIndicator } from "@/components/ChatLimitIndicator";
+import { ChatHistoryBottomSheet } from "@/components/chat/ChatHistoryBottomSheet";
+import { useChatLimits, useIncrementChatUsage } from "@/hooks/queries/useChatLimits";
 import { useAppTheme } from "@/hooks/useAppTheme";
+import { mapSavedMessagesToUiMessages } from "@/hooks/useChatHistory";
 import { useDeepSeekChat } from "@/hooks/useDeepSeekChat";
-import { Message, ChatType, ChatConversationDetail } from "@/types/chat";
+import { AppStackParamList } from "@/routers/types";
+import { statsApiService } from "@/services/api/statsApiService";
+import { useAuth, useIsPremium } from "@/stores/authStore";
+import { ChatConversationDetail, ChatType, Message } from "@/types/chat";
 
 import { ChatHeader } from "../components/ChatHeader";
-import { MessageBubble } from "../components/MessageBubble";
 import { ChatInput } from "../components/ChatInput";
+import { MessageBubble } from "../components/MessageBubble";
 import { TypingIndicator } from "../components/TypingIndicator";
 import { createStyles } from "../components/styles";
 
-import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { ChatHistoryBottomSheet } from "@/components/chat/ChatHistoryBottomSheet";
-import { mapSavedMessagesToUiMessages } from "@/hooks/useChatHistory";
-
-import { useChatLimits, useIncrementChatUsage } from "@/hooks/queries/useChatLimits";
-import { ChatLimitIndicator } from "@/components/ChatLimitIndicator";
-import { BottomSheetMessage } from "@/components/BottomSheetMessage";
-import { BottomSheetMessageConfig } from "@/components/BottomSheetMessage/types";
-import { useAuth, useIsPremium } from "@/stores/authStore";
-import { statsApiService } from "@/services/api/statsApiService";
-
 export function EmotionalChatScreen() {
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const isPremium = useIsPremium();
+  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { theme } = useAppTheme();
   const styles = createStyles(theme);
   const flatListRef = useRef<FlatList>(null);
@@ -70,12 +73,35 @@ export function EmotionalChatScreen() {
     async (text: string) => {
       if (!text.trim()) return;
 
-      // 1. Verificar limites antes de enviar
-      if (limits && !limits.canSend) {
+      // 1. Exigir conta gratuita para visitantes (sem disparar 403 no backend)
+      if (isGuest || !user) {
+        setBottomSheetConfig({
+          type: "info",
+          title: "Conta gratuita necessária",
+          message:
+            "Crie sua conta gratuita para conversar com o Guia e ter 5 mensagens diárias por assistente.",
+          primaryButton: {
+            label: "Criar conta / Entrar",
+            onPress: () => {
+              bottomSheetModalRef.current?.dismiss();
+              navigation.navigate("Tabs", { screen: "AccountTab" } as any);
+            },
+          },
+          secondaryButton: {
+            label: "Agora não",
+            onPress: () => bottomSheetModalRef.current?.dismiss(),
+          },
+        });
+        bottomSheetModalRef.current?.present();
+        return;
+      }
+
+      // 2. Verificar limites antes de enviar (usuários Free)
+      if (!isPremium && limits && !limits.canSend) {
         setBottomSheetConfig({
           type: "info",
           title: "Limite diário atingido",
-          message: `${limits.reason || "Limite atingido"}\n\nEnquanto isso, que tal explorar nossos cursos ou fazer uma leitura edificante?`,
+          message: `${limits.reason || "Você atingiu o limite diário de 5 mensagens para este assistente."}\n\nEnquanto isso, que tal explorar nossos cursos ou fazer uma leitura edificante?`,
           primaryButton: {
             label: "Entendi",
             onPress: () => bottomSheetModalRef.current?.dismiss(),
@@ -85,20 +111,20 @@ export function EmotionalChatScreen() {
         return;
       }
 
-      // 2. Incrementar ANTES de enviar para evitar race condition de envio duplo
+      // 3. Incrementar ANTES de enviar para evitar race condition de envio duplo
       incrementUsage.mutate("emotional", {
         onError: (err) => {
           console.error("[ChatLimits] Falha ao incrementar uso emocional:", err);
         },
       });
 
-      // 3. Enviar mensagem
+      // 4. Enviar mensagem
       await sendMessage(text);
 
-      // 4. Invalida cache de limites para atualizar os contadores na UI
+      // 5. Invalida cache de limites para atualizar os contadores na UI
       queryClient.invalidateQueries({ queryKey: ["chatLimits"] });
 
-      // 5. Log Analytics
+      // 6. Log Analytics
       statsApiService.logEvent({
         eventName: "emotional_chat_message",
         category: "chat",
@@ -106,7 +132,17 @@ export function EmotionalChatScreen() {
         value: text.length,
       });
     },
-    [limits, sendMessage, incrementUsage, queryClient, user, origin]
+    [
+      limits,
+      sendMessage,
+      incrementUsage,
+      queryClient,
+      user,
+      isGuest,
+      isPremium,
+      navigation,
+      origin,
+    ]
   );
 
   // Ref de controle para garantir que a mensagem inicial seja enviada exatamente uma vez
@@ -141,7 +177,8 @@ export function EmotionalChatScreen() {
         </View>
         <Text style={styles.emptyTitle}>Bem-vindo ao Guia</Text>
         <Text style={styles.emptyText}>
-          Estou aqui para oferecer apoio emocional e consolo espiritual. Como posso ajudar seu coração hoje?
+          Estou aqui para oferecer apoio emocional e consolo espiritual. Como posso ajudar
+          seu coração hoje?
         </Text>
       </View>
     );
@@ -199,14 +236,16 @@ export function EmotionalChatScreen() {
         />
 
         {/* Indicador de Limites */}
-        {limits && limits.canSend && (
-          <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-            <ChatLimitIndicator
-              remainingToday={limits.remainingToday || 0}
-              remainingMonth={limits.remainingMonth || 0}
-            />
-          </View>
-        )}
+        <View
+          style={{ paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.sm }}
+        >
+          <ChatLimitIndicator
+            remainingToday={limits?.remainingToday ?? 0}
+            dailyLimit={limits?.dailyLimit ?? 5}
+            isUnlimited={isPremium || Boolean(limits?.isUnlimited)}
+            requiresAuth={isGuest || !user}
+          />
+        </View>
 
         {/* Lista de mensagens */}
         <FlatList

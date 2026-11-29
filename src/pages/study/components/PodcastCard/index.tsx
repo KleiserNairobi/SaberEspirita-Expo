@@ -1,11 +1,15 @@
+import React from "react";
+
+import { Text, TouchableOpacity, View } from "react-native";
+
 import { differenceInDays, format, isToday, isYesterday } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Calendar, ChevronRight, Clock, Mic, User } from "lucide-react-native";
-import React from "react";
-import { Text, TouchableOpacity, View } from "react-native";
 
 import { useAppTheme } from "@/hooks/useAppTheme";
+import { useIsPremium } from "@/stores/authStore";
 import { IPodcast } from "@/types/podcast";
+
 import { createStyles } from "./styles";
 
 interface PodcastCardProps {
@@ -38,11 +42,11 @@ export const PodcastCard = React.memo(function PodcastCard({
 }: PodcastCardProps) {
   const { theme } = useAppTheme();
   const styles = createStyles(theme);
-  const isLocked = podcast.isPremium;
+  const isPremiumUser = useIsPremium();
+  const isLocked = Boolean(podcast.isPremium) && !isPremiumUser;
 
   const isNew =
-    podcast.createdAt &&
-    differenceInDays(new Date(), new Date(podcast.createdAt)) <= 15;
+    podcast.createdAt && differenceInDays(new Date(), new Date(podcast.createdAt)) <= 15;
 
   const formattedDate = formatPodcastDate(podcast.createdAt);
 
