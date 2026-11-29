@@ -177,7 +177,7 @@
         "reasons": [
           "expoAutolinkingIos"
         ],
-        "hash": "b1a29bd78d870fdc7f7be9325d4a688374dd8a4e"
+        "hash": "9fa3e3272bce3e15c11c33d2e90fe1e22ee94865"
       },
       {
         "type": "dir",
@@ -383,7 +383,7 @@
         "hash": "83674755626fdbd0badc545c6caf9c481fe3ca84"
       }
     ],
-    "hash": "8b9977f7589a6f5cd93e62bacd5e48dc3b0e34a2"
+    "hash": "747226d36f8e29b818ac2b5bb31263d8665823b8"
   },
   "android": {
     "sources": [
@@ -562,7 +562,7 @@
         "reasons": [
           "expoAutolinkingAndroid"
         ],
-        "hash": "5f35ec711402c013a266333f23dbdc9e92fe523b"
+        "hash": "422fe35a530512206d2fa7933533eeb34de96175"
       },
       {
         "type": "dir",
@@ -768,6 +768,6 @@
         "hash": "dedd42b1a0003a3d9954807917fa39bdde745cea"
       }
     ],
-    "hash": "30f9831427ccb6a8b25e58094cdebb292b49d3d4"
+    "hash": "50cb7457f7dbfa8d4f803d4c43ffeb29656cb648"
   }
 }
