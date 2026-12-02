@@ -39,6 +39,7 @@ import TrackPlayer from "react-native-track-player";
 
 import { AnimatedSplashScreen } from "./src/components/AnimatedSplashScreen";
 import { UpdateModal } from "./src/components/UpdateModal";
+import { SubscriptionProvider } from "./src/contexts/SubscriptionContext";
 import { useAppTheme } from "./src/hooks/useAppTheme";
 import { useUpdateModal } from "./src/hooks/useUpdateModal";
 import { useUserActivity } from "./src/hooks/useUserActivity";
@@ -55,7 +56,7 @@ import { useAuthStore } from "./src/stores/authStore";
 SplashScreen.preventAutoHideAsync();
 
 // React Query Cache Buster (usado para rastreamento de compatibilidade de cache em deploys OTA)
-const cacheConfig = { buster: "2026-11-20-v2.0.24-ota.4" };
+const cacheConfig = { buster: "2026-12-02-v2.0.25-rc.1" };
 
 // Criar QueryClient fora do componente para evitar recriação
 const queryClient = new QueryClient({
@@ -217,7 +218,9 @@ function AppContent() {
               translucent={true}
               backgroundColor="transparent"
             />
-            <RootNavigator />
+            <SubscriptionProvider>
+              <RootNavigator />
+            </SubscriptionProvider>
           </PersistQueryClientProvider>
         </BottomSheetModalProvider>
       </SafeAreaProvider>

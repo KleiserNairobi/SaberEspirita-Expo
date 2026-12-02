@@ -23,7 +23,9 @@ export interface PremiumContentNoticeModalProps {
   description?: string;
   benefits?: string[];
   buttonText?: string;
+  secondaryButtonText?: string;
   onPressButton?: () => void;
+  onPressSecondaryButton?: () => void;
   onClose?: () => void;
 }
 
@@ -81,8 +83,10 @@ export const PremiumContentNoticeModal = forwardRef<
       itemName,
       description,
       benefits,
-      buttonText = "ENTENDI",
+      buttonText = "CONHECER O PREMIUM",
+      secondaryButtonText,
       onPressButton,
+      onPressSecondaryButton,
       onClose,
     },
     ref
@@ -165,6 +169,15 @@ export const PremiumContentNoticeModal = forwardRef<
             >
               <Text style={styles.primaryButtonText}>{buttonText}</Text>
             </TouchableOpacity>
+            {secondaryButtonText ? (
+              <TouchableOpacity
+                style={styles.secondaryButton}
+                onPress={onPressSecondaryButton ?? handleClose}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.secondaryButtonText}>{secondaryButtonText}</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         </BottomSheetView>
       </BottomSheetModal>

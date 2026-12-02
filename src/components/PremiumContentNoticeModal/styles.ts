@@ -19,13 +19,14 @@ export const createStyles = (theme: ITheme) =>
     iconContainer: {
       width: 64,
       height: 64,
-      borderRadius: 32,
+      borderRadius: theme.radius.full,
       backgroundColor: `${theme.colors.warning}18`,
       borderWidth: 1,
       borderColor: `${theme.colors.warning}35`,
       justifyContent: "center",
       alignItems: "center",
       marginBottom: theme.spacing.md,
+      elevation: 0,
     },
     title: {
       ...theme.text("xl", "bold"),
@@ -73,9 +74,23 @@ export const createStyles = (theme: ITheme) =>
       paddingVertical: theme.spacing.md,
       alignItems: "center",
       justifyContent: "center",
+      elevation: 0,
     },
     primaryButtonText: {
       ...theme.text("md", "bold"),
-      color: theme.colors.background,
+      color: theme.colors.onPrimary,
+    },
+    secondaryButton: {
+      backgroundColor: theme.colors.card,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.md,
+      paddingVertical: theme.spacing.md,
+      alignItems: "center",
+      justifyContent: "center",
+      elevation: 0,
+    },
+    secondaryButtonText: {
+      ...theme.text("md", "semibold", theme.colors.textSecondary),
     },
   });

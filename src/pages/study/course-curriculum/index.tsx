@@ -21,7 +21,8 @@ import { Button } from "@/components/Button";
 import { CourseFeedbackBottomSheet } from "@/components/CourseFeedbackBottomSheet";
 import { OfflineStateCard } from "@/components/OfflineStateCard";
 import { OfflineStatusBanner } from "@/components/OfflineStatusBanner";
-import { PremiumContentNoticeModal } from "@/components/PremiumContentNoticeModal";
+import { PostCompletionPremiumBanner } from "@/components/PostCompletionPremiumBanner";
+import { useSubscription } from "@/contexts/SubscriptionContext";
 import {
   useCourseProgress,
   useTouchCourseAccess,
@@ -96,21 +97,16 @@ export function CourseCurriculumScreen() {
     (materials?.meditations?.length || 0);
 
   const [activeTab, setActiveTab] = useState<"lessons" | "materials">("lessons");
-  const premiumModalRef = useRef<BottomSheetModal>(null);
-  const [premiumModalConfig, setPremiumModalConfig] = useState<{
-    itemName: string;
-    type: "lesson" | "material" | "course";
-  }>({
-    itemName: "",
-    type: "material",
-  });
+  const { openPaywall } = useSubscription();
 
   function handleOpenPremiumModal(
     itemName: string,
     type: "lesson" | "material" | "course" = "material"
   ) {
-    setPremiumModalConfig({ itemName, type });
-    premiumModalRef.current?.present();
+    openPaywall({
+      source: type,
+      itemName,
+    });
   }
 
   // ✅ Fetch do progresso real do usuário
@@ -1005,6 +1001,12 @@ export function CourseCurriculumScreen() {
                         : handleOpenFeedback
                     }
                   />
+                  {lessonsProgress === 100 && !course?.isPremium && (
+                    <PostCompletionPremiumBanner
+                      courseTitle={course?.title}
+                      style={{ marginBottom: theme.spacing.md }}
+                    />
+                  )}
                 </>
               ) : (
                 <View style={styles.materialsContent}>
@@ -1076,13 +1078,6 @@ export function CourseCurriculumScreen() {
         courseTitle={course?.title || "Série"}
         onSubmit={handleSubmitFeedback}
         onDismiss={handleFeedbackDismiss}
-      />
-
-      {/* ✅ Modal de Conteúdo Premium */}
-      <PremiumContentNoticeModal
-        ref={premiumModalRef}
-        type={premiumModalConfig.type}
-        itemName={premiumModalConfig.itemName}
       />
     </SafeAreaView>
   );

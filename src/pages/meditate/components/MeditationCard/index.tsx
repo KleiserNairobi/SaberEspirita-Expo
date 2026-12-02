@@ -5,6 +5,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { differenceInDays } from "date-fns";
 import { ChevronRight, Clock, Headphones, User } from "lucide-react-native";
 
+import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { useIsPremium } from "@/stores/authStore";
 import { IMeditation } from "@/types/meditate";
@@ -24,6 +25,15 @@ export const MeditationCard = React.memo(function MeditationCard({
   const styles = createStyles(theme);
   const isPremiumUser = useIsPremium();
   const isLocked = Boolean(meditation.isPremium) && !isPremiumUser;
+  const { openPaywall } = useSubscription();
+
+  function handlePress() {
+    if (isLocked) {
+      openPaywall({ source: "meditation", itemName: meditation.title });
+      return;
+    }
+    onPress();
+  }
 
   const isNew =
     meditation.createdAt && differenceInDays(new Date(), meditation.createdAt) <= 15;
@@ -31,7 +41,7 @@ export const MeditationCard = React.memo(function MeditationCard({
   return (
     <TouchableOpacity
       style={[styles.container, isLocked && styles.premiumBorder]}
-      onPress={onPress}
+      onPress={handlePress}
       activeOpacity={0.7}
     >
       <View style={styles.iconContainer}>

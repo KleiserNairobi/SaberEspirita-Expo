@@ -23,6 +23,7 @@ import TrackPlayer, {
 
 import { ContentSheet } from "@/components/ContentSheet";
 import { HeroHeader } from "@/components/HeroHeader";
+import { useSubscription } from "@/contexts/SubscriptionContext";
 import { usePodcast } from "@/hooks/queries/usePodcasts";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { AppStackParamList } from "@/routers/types";
@@ -58,6 +59,7 @@ export function PodcastPlayerScreen() {
   const podcast = shouldFetch ? fetchedPodcast : cachedPodcast;
   const isPremiumUser = useIsPremium();
   const isLocked = Boolean(podcast?.isPremium) && !isPremiumUser;
+  const { openPaywall } = useSubscription();
 
   // --- CACHE LOCAL DE ÁUDIO (FileSystem) ---
   const [localAudioUri, setLocalAudioUri] = useState<string | null>(null);
@@ -257,41 +259,29 @@ export function PodcastPlayerScreen() {
   if (isLocked) {
     return (
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
-        <View style={styles.loadingContainer}>
+        <View style={styles.lockedContainer}>
           <Lock size={40} color={theme.colors.warning} />
-          <Text
-            style={[
-              styles.sectionTitle,
-              { marginTop: theme.spacing.md, textAlign: "center" },
-            ]}
-          >
-            Episódio exclusivo Premium
-          </Text>
-          <Text
-            style={[
-              styles.descriptionText,
-              {
-                textAlign: "center",
-                paddingHorizontal: theme.spacing.lg,
-                marginBottom: theme.spacing.lg,
-              },
-            ]}
-          >
+          <Text style={styles.lockedTitle}>Episódio exclusivo Premium</Text>
+          <Text style={styles.lockedDescription}>
             Este podcast faz parte do acervo exclusivo para assinantes Premium.
           </Text>
           <TouchableOpacity
+            onPress={() =>
+              openPaywall({ source: "podcast", itemName: podcast?.title })
+            }
+            activeOpacity={0.8}
+            style={styles.lockedPrimaryButton}
+          >
+            <Text style={styles.lockedPrimaryButtonText}>
+              Conhecer o Premium
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
             onPress={handleGoBack}
             activeOpacity={0.8}
-            style={{
-              backgroundColor: theme.colors.primary,
-              paddingHorizontal: theme.spacing.lg,
-              paddingVertical: theme.spacing.sm,
-              borderRadius: theme.radius.sm,
-            }}
+            style={styles.lockedSecondaryButton}
           >
-            <Text style={{ ...theme.text("sm", "bold", theme.colors.onPrimary) }}>
-              Voltar
-            </Text>
+            <Text style={styles.lockedSecondaryButtonText}>Voltar</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>

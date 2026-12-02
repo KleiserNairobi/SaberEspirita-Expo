@@ -31,21 +31,65 @@ export function useUserProfile() {
   );
 
   useEffect(() => {
-    if (query.data && user) {
+    const currentUser = useAuthStore.getState().user;
+    if (query.data && currentUser) {
       const rawPhoto = query.data.photoUrl || query.data.photoURL || null;
-      const photoURL = rawPhoto && typeof rawPhoto === "string" && rawPhoto.trim().length > 0 ? rawPhoto.trim() : null;
-      const displayName = query.data.displayName || query.data.userName || user.displayName;
+      const photoURL =
+        rawPhoto && typeof rawPhoto === "string" && rawPhoto.trim().length > 0
+          ? rawPhoto.trim()
+          : null;
+      const displayName =
+        query.data.displayName || query.data.userName || currentUser.displayName;
+      const role = query.data.role || currentUser.role || "user";
+      const isPremium = query.data.isPremium ?? currentUser.isPremium ?? false;
+      const subscriptionProvider =
+        query.data.subscriptionProvider !== undefined
+          ? query.data.subscriptionProvider
+          : (currentUser.subscriptionProvider ?? null);
+      const subscriptionStatus =
+        query.data.subscriptionStatus !== undefined
+          ? query.data.subscriptionStatus
+          : (currentUser.subscriptionStatus ?? null);
+      const subscriptionPlanName =
+        query.data.subscriptionPlanName !== undefined
+          ? query.data.subscriptionPlanName
+          : (currentUser.subscriptionPlanName ?? null);
+      const subscriptionExpiresAt =
+        query.data.subscriptionExpiresAt !== undefined
+          ? query.data.subscriptionExpiresAt
+          : (currentUser.subscriptionExpiresAt ?? null);
+      const subscriptionAutoRenew =
+        query.data.subscriptionAutoRenew !== undefined
+          ? query.data.subscriptionAutoRenew
+          : (currentUser.subscriptionAutoRenew ?? null);
 
-      if (user.photoURL !== photoURL || user.displayName !== displayName) {
-        console.log("useUserProfile: Atualizando authStore com foto:", photoURL);
+      const hasChanged =
+        currentUser.photoURL !== photoURL ||
+        currentUser.displayName !== displayName ||
+        currentUser.role !== role ||
+        Boolean(currentUser.isPremium) !== Boolean(isPremium) ||
+        (currentUser.subscriptionProvider ?? null) !== (subscriptionProvider ?? null) ||
+        (currentUser.subscriptionStatus ?? null) !== (subscriptionStatus ?? null) ||
+        (currentUser.subscriptionPlanName ?? null) !== (subscriptionPlanName ?? null) ||
+        (currentUser.subscriptionExpiresAt ?? null) !== (subscriptionExpiresAt ?? null) ||
+        (currentUser.subscriptionAutoRenew ?? null) !== (subscriptionAutoRenew ?? null);
+
+      if (hasChanged) {
         setUser({
-          ...user,
+          ...currentUser,
           photoURL,
           displayName,
+          role,
+          isPremium,
+          subscriptionProvider,
+          subscriptionStatus,
+          subscriptionPlanName,
+          subscriptionExpiresAt,
+          subscriptionAutoRenew,
         });
       }
     }
-  }, [query.data]);
+  }, [query.data, setUser]);
 
   return query;
 }

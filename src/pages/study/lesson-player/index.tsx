@@ -24,6 +24,7 @@ import { BottomSheetMessage } from "@/components/BottomSheetMessage";
 import { BottomSheetMessageConfig } from "@/components/BottomSheetMessage/types";
 import { CommunityLevelUpModal } from "@/components/CommunityLevelUpModal";
 import { PremiumContentNoticeModal } from "@/components/PremiumContentNoticeModal";
+import { useSubscription } from "@/contexts/SubscriptionContext";
 import { RateAppBottomSheet } from "@/components/RateAppBottomSheet";
 import { ReaderPreferencesBottomSheet } from "@/components/ReaderPreferencesBottomSheet";
 import { ReadingToolbar } from "@/components/ReadingToolbar";
@@ -78,6 +79,7 @@ export function LessonPlayerScreen() {
   const { width } = useResponsiveLayout();
   const { user, isGuest } = useAuthStore();
   const isPremium = useIsPremium();
+  const { openPaywall } = useSubscription();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
   const route = useRoute<LessonPlayerRouteProp>();
@@ -799,6 +801,20 @@ export function LessonPlayerScreen() {
         title="Aula Demonstrativa Concluída!"
         itemName={course?.title || lesson?.title}
         description="Parabéns por concluir a aula de degustação! Para continuar a jornada pelas próximas aulas e ter acesso irrestrito ao curso completo, torne-se um membro Premium."
+        buttonText="CONHECER O PREMIUM"
+        secondaryButtonText="Voltar ao currículo"
+        onPressButton={() => {
+          premiumModalRef.current?.dismiss();
+          navigateBackAfterCompletion();
+          openPaywall({
+            source: "trial_completed",
+            itemName: course?.title || lesson?.title,
+          });
+        }}
+        onPressSecondaryButton={() => {
+          premiumModalRef.current?.dismiss();
+          navigateBackAfterCompletion();
+        }}
         onClose={navigateBackAfterCompletion}
       />
       <ReaderPreferencesBottomSheet ref={readerPreferencesRef} />

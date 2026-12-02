@@ -9,6 +9,7 @@ import Pdf from "react-native-pdf";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ZoomableImage } from "@/components/ZoomableImage";
+import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { AppStackParamList } from "@/routers/types";
 import apiClient from "@/services/api/apiClient";
@@ -52,6 +53,7 @@ export function BookletViewerScreen() {
   } = route.params || {};
 
   const isPremiumUser = useIsPremium();
+  const { openPaywall } = useSubscription();
   const [isBlocked, setIsBlocked] = useState<boolean>(
     !canShare && Boolean(routeIsPremium) && !isPremiumUser
   );
@@ -261,10 +263,22 @@ export function BookletViewerScreen() {
             </Text>
             <TouchableOpacity
               style={styles.retryButton}
+              onPress={() =>
+                openPaywall({
+                  source: "booklet",
+                  itemName: booklet?.title || initialTitle,
+                })
+              }
+              activeOpacity={0.8}
+            >
+              <Text style={styles.retryButtonText}>Conhecer o Premium</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.secondaryBlockedButton}
               onPress={() => navigation.goBack()}
               activeOpacity={0.8}
             >
-              <Text style={styles.retryButtonText}>Voltar</Text>
+              <Text style={styles.secondaryBlockedButtonText}>Voltar</Text>
             </TouchableOpacity>
           </View>
         )}

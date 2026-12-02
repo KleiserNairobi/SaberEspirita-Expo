@@ -10,10 +10,12 @@ import { StatusBar } from "expo-status-bar";
 import { Compass } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { AiLimitBottomSheet } from "@/components/AiLimitBottomSheet";
 import { BottomSheetMessage } from "@/components/BottomSheetMessage";
 import { BottomSheetMessageConfig } from "@/components/BottomSheetMessage/types";
 import { ChatLimitIndicator } from "@/components/ChatLimitIndicator";
 import { ChatHistoryBottomSheet } from "@/components/chat/ChatHistoryBottomSheet";
+import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useChatLimits, useIncrementChatUsage } from "@/hooks/queries/useChatLimits";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { mapSavedMessagesToUiMessages } from "@/hooks/useChatHistory";
@@ -32,6 +34,7 @@ import { createStyles } from "../components/styles";
 export function EmotionalChatScreen() {
   const { user, isGuest } = useAuth();
   const isPremium = useIsPremium();
+  const { openPaywall } = useSubscription();
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { theme } = useAppTheme();
   const styles = createStyles(theme);
@@ -53,6 +56,7 @@ export function EmotionalChatScreen() {
   const origin = route.params?.origin;
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const aiLimitSheetRef = React.useRef<BottomSheetModal>(null);
   const historyModalRef = React.useRef<BottomSheetModal>(null);
   const [bottomSheetConfig, setBottomSheetConfig] =
     React.useState<BottomSheetMessageConfig | null>(null);
@@ -98,16 +102,7 @@ export function EmotionalChatScreen() {
 
       // 2. Verificar limites antes de enviar (usuários Free)
       if (!isPremium && limits && !limits.canSend) {
-        setBottomSheetConfig({
-          type: "info",
-          title: "Limite diário atingido",
-          message: `${limits.reason || "Você atingiu o limite diário de 5 mensagens para este assistente."}\n\nEnquanto isso, que tal explorar nossos cursos ou fazer uma leitura edificante?`,
-          primaryButton: {
-            label: "Entendi",
-            onPress: () => bottomSheetModalRef.current?.dismiss(),
-          },
-        });
-        bottomSheetModalRef.current?.present();
+        aiLimitSheetRef.current?.present();
         return;
       }
 
@@ -271,8 +266,16 @@ export function EmotionalChatScreen() {
         {/* Input */}
         <ChatInput onSend={handleSendMessage} disabled={isLoading} />
 
-        {/* Modal de Limite Atingido (BottomSheet) */}
+        {/* Modal de Conta / Mensagens */}
         <BottomSheetMessage ref={bottomSheetModalRef} config={bottomSheetConfig} />
+
+        {/* Sheet de Limite Diário de IA com convite ao Premium */}
+        <AiLimitBottomSheet
+          ref={aiLimitSheetRef}
+          assistantName="o Guia Espiritual"
+          reason={limits?.reason}
+          onUpgradePress={() => openPaywall({ source: "ai_chat" })}
+        />
 
         {/* Gaveta de Histórico de Conversas (Exclusivo Premium/Admin) */}
         {isPremium && (

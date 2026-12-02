@@ -2,6 +2,17 @@
 
 Este documento registra todas as alterações relevantes do projeto a partir da versão 2.0.0.
 
+## [2.0.25-rc.1] - 2026-12-02 (Assinaturas In-App via RevenueCat e Paywall Nativo Flat)
+
+### Adicionado / Aprimorado
+
+- **Integração Nativa de Assinaturas (`react-native-purchases`, `revenueCatService`, `SubscriptionContext`, `subscriptionApiService`)**:
+  - Integrado SDK RevenueCat para compras in-app no Android (Google Play Billing) e iOS (Apple IAP), com vínculo automático do usuário autenticado (`Purchases.logIn(user.uid)`) e desassociação apenas no logout manual.
+  - Sincronização integral dos metadados de assinatura (`isPremium`, `subscriptionProvider`, `subscriptionStatus`, `subscriptionPlanName`, `subscriptionExpiresAt`, `subscriptionAutoRenew`) no `authStore` e `useUserProfile`, mantendo intacta a sessão persistente em MMKV (`auth-storage`).
+- **Paywall Nativo, Limite de IA e Gestão na Conta (`PaywallModal`, `AiLimitBottomSheet`, `SubscriptionCard`, `PostCompletionPremiumBanner`)**:
+  - Criado `PaywallModal` 100% flat com listagem dinâmica de pacotes do RevenueCat, cálculo de economia no plano anual, botão de restauração de compras, texto de renovação automática e links internos para Termos e Privacidade (em conformidade anti-steering Apple 3.1.3(b) e Google Play).
+  - Criado `AiLimitBottomSheet` nos chats de IA, `SubscriptionCard` multi-provedor na aba Conta (diferenciando `GOOGLE_PLAY`/`APPLE`, `ASAAS` web neutro, `PROMOTIONAL`/Admin e Free) e `PostCompletionPremiumBanner` após conclusão de cursos gratuitos.
+
 ## [2.0.24-ota.3] - 2026-11-14 (Gestão de Cursos em Rascunho e Perfil Pedagógico)
 
 ### Adicionado / Aprimorado

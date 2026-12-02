@@ -84,6 +84,7 @@
     "react-native-mmkv": "^4.1.2",
     "react-native-nitro-modules": "^0.33.9",
     "react-native-pdf": "^7.0.5",
+    "react-native-purchases": "^11.1.1",
     "react-native-reanimated": "~4.1.1",
     "react-native-safe-area-context": "~5.6.0",
     "react-native-screens": "~4.16.0",

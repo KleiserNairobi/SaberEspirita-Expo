@@ -150,9 +150,23 @@ export const createStyles = (theme: ITheme) =>
       paddingVertical: theme.spacing.sm,
       backgroundColor: theme.colors.primary,
       borderRadius: theme.radius.sm,
+      elevation: 0,
     },
     retryButtonText: {
       ...theme.text("sm", "bold"),
-      color: theme.colors.background,
+      color: theme.colors.onPrimary,
+    },
+    secondaryBlockedButton: {
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.sm,
+      backgroundColor: theme.colors.card,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.sm,
+      elevation: 0,
+    },
+    secondaryBlockedButtonText: {
+      ...theme.text("sm", "semibold"),
+      color: theme.colors.textSecondary,
     },
   });

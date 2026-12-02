@@ -13,6 +13,7 @@ import {
   Mic,
 } from "lucide-react-native";
 
+import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useCourseMaterials } from "@/hooks/queries/useCourses";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { AppStackParamList } from "@/routers/types";
@@ -45,6 +46,7 @@ export function CourseMaterialsTab({
   const navigation = useNavigation<NavigationProp>();
   const { setCurrentPodcast } = usePodcastPlayerStore();
   const isPremiumUser = useIsPremium();
+  const { openPaywall } = useSubscription();
 
   const { data: materials, isLoading } = useCourseMaterials(courseId);
 
@@ -85,7 +87,11 @@ export function CourseMaterialsTab({
       return;
     }
     if (booklet.isPremium && !isPremiumUser) {
-      onOpenPremiumModal?.(booklet.title);
+      if (onOpenPremiumModal) {
+        onOpenPremiumModal(booklet.title);
+      } else {
+        openPaywall({ source: "material", itemName: booklet.title });
+      }
       return;
     }
     navigation.navigate("BookletViewer", {
@@ -102,7 +108,11 @@ export function CourseMaterialsTab({
       return;
     }
     if (podcast.isPremium && !isPremiumUser) {
-      onOpenPremiumModal?.(podcast.title);
+      if (onOpenPremiumModal) {
+        onOpenPremiumModal(podcast.title);
+      } else {
+        openPaywall({ source: "podcast", itemName: podcast.title });
+      }
       return;
     }
     setCurrentPodcast(podcast);
@@ -115,7 +125,11 @@ export function CourseMaterialsTab({
       return;
     }
     if (reflection.isPremium && !isPremiumUser) {
-      onOpenPremiumModal?.(reflection.title);
+      if (onOpenPremiumModal) {
+        onOpenPremiumModal(reflection.title);
+      } else {
+        openPaywall({ source: "material", itemName: reflection.title });
+      }
       return;
     }
     navigation.navigate("Reflection", { id: reflection.id });
@@ -127,7 +141,11 @@ export function CourseMaterialsTab({
       return;
     }
     if (meditation.isPremium && !isPremiumUser) {
-      onOpenPremiumModal?.(meditation.title);
+      if (onOpenPremiumModal) {
+        onOpenPremiumModal(meditation.title);
+      } else {
+        openPaywall({ source: "meditation", itemName: meditation.title });
+      }
       return;
     }
     navigation.navigate("MeditationPlayer", { id: meditation.id });

@@ -30,6 +30,7 @@ import { CommunityLevelInfoBottomSheet } from "@/pages/account/components/Commun
 import { DeleteAccountBottomSheet } from "@/pages/account/components/DeleteAccountBottomSheet";
 import { EditProfileBottomSheet } from "@/pages/account/components/EditProfileBottomSheet";
 import { LogoutButton } from "@/pages/account/components/LogoutButton";
+import { SubscriptionCard } from "@/pages/account/components/SubscriptionCard";
 import { APP_VERSION } from "@/pages/account/constants";
 import { useAccountScreen } from "@/pages/account/hooks/useAccountScreen";
 import { createStyles } from "@/pages/account/styles";
@@ -373,6 +374,8 @@ export function AccountScreen() {
                         </TouchableOpacity>
                       </View>
 
+                      {!isGuest && <SubscriptionCard />}
+
                       {dangerZoneAndLogout}
 
                       {/* Versão realocada abaixo do botão Sair da Conta */}
@@ -409,6 +412,7 @@ export function AccountScreen() {
                     (communityProgress?.communityLevelId as any) || "sementeiro"
                   }
                 />
+                {!isGuest && <SubscriptionCard />}
                 {preferencesSection}
                 {supportSection}
                 {legalSection}

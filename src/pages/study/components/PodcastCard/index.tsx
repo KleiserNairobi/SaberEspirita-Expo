@@ -6,6 +6,7 @@ import { differenceInDays, format, isToday, isYesterday } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Calendar, ChevronRight, Clock, Mic, User } from "lucide-react-native";
 
+import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { useIsPremium } from "@/stores/authStore";
 import { IPodcast } from "@/types/podcast";
@@ -44,6 +45,15 @@ export const PodcastCard = React.memo(function PodcastCard({
   const styles = createStyles(theme);
   const isPremiumUser = useIsPremium();
   const isLocked = Boolean(podcast.isPremium) && !isPremiumUser;
+  const { openPaywall } = useSubscription();
+
+  function handlePress() {
+    if (isLocked) {
+      openPaywall({ source: "podcast", itemName: podcast.title });
+      return;
+    }
+    onPress();
+  }
 
   const isNew =
     podcast.createdAt && differenceInDays(new Date(), new Date(podcast.createdAt)) <= 15;
@@ -53,7 +63,7 @@ export const PodcastCard = React.memo(function PodcastCard({
   return (
     <TouchableOpacity
       style={[styles.container, isLocked && styles.premiumBorder]}
-      onPress={onPress}
+      onPress={handlePress}
       activeOpacity={0.7}
     >
       <View style={styles.iconContainer}>

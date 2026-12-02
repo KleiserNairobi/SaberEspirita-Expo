@@ -4,6 +4,11 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { UserProfileDTO, authApiService } from "@/services/api/authApiService";
+import {
+  SubscriptionStatusDTO,
+  subscriptionApiService,
+} from "@/services/api/subscriptionApiService";
+import { revenueCatService } from "@/services/subscription/revenueCatService";
 import * as Storage from "@/utils/Storage";
 import { getDeviceIdentifiers } from "@/utils/device";
 
@@ -99,6 +104,8 @@ interface AuthState {
   sendVerificationEmail: (user: AppUser) => Promise<void>;
   initializeAuth: () => () => void;
   checkDeviceBanStatus: () => Promise<boolean>;
+  applySubscriptionStatus: (status: SubscriptionStatusDTO) => void;
+  syncSubscriptionStatus: () => Promise<SubscriptionStatusDTO | null>;
 }
 
 // Helper para converter DTO do backend para AppUser
@@ -466,6 +473,10 @@ export const useAuthStore = create<AuthState>()(
           try {
             await GoogleSignin.signOut();
           } catch {}
+
+          try {
+            await revenueCatService.logOutSafely();
+          } catch {}
         } catch (error: any) {
           Storage.remove("jwt_token");
           Storage.remove("refresh_token");
@@ -475,6 +486,10 @@ export const useAuthStore = create<AuthState>()(
             loading: false,
             pendingVerificationEmail: null,
           });
+
+          try {
+            await revenueCatService.logOutSafely();
+          } catch {}
         }
       },
 
@@ -564,14 +579,36 @@ export const useAuthStore = create<AuthState>()(
             try {
               const profile = await authApiService.getProfile();
               if (profile) {
+                const currentUser = get().user || user;
                 const updatedUser: AppUser = {
-                  uid: profile.userId || profile.id || user.uid,
-                  email: profile.email ?? user.email,
+                  uid: profile.userId || profile.id || currentUser.uid,
+                  email: profile.email ?? currentUser.email,
                   displayName:
-                    profile.displayName ?? profile.userName ?? user.displayName,
-                  photoURL: profile.photoUrl ?? profile.photoURL ?? user.photoURL,
-                  role: profile.role || user.role || "user",
-                  isPremium: profile.isPremium ?? user.isPremium ?? false,
+                    profile.displayName ?? profile.userName ?? currentUser.displayName,
+                  photoURL:
+                    profile.photoUrl ?? profile.photoURL ?? currentUser.photoURL,
+                  role: profile.role || currentUser.role || "user",
+                  isPremium: profile.isPremium ?? currentUser.isPremium ?? false,
+                  subscriptionProvider:
+                    profile.subscriptionProvider !== undefined
+                      ? profile.subscriptionProvider
+                      : (currentUser.subscriptionProvider ?? null),
+                  subscriptionStatus:
+                    profile.subscriptionStatus !== undefined
+                      ? profile.subscriptionStatus
+                      : (currentUser.subscriptionStatus ?? null),
+                  subscriptionPlanName:
+                    profile.subscriptionPlanName !== undefined
+                      ? profile.subscriptionPlanName
+                      : (currentUser.subscriptionPlanName ?? null),
+                  subscriptionExpiresAt:
+                    profile.subscriptionExpiresAt !== undefined
+                      ? profile.subscriptionExpiresAt
+                      : (currentUser.subscriptionExpiresAt ?? null),
+                  subscriptionAutoRenew:
+                    profile.subscriptionAutoRenew !== undefined
+                      ? profile.subscriptionAutoRenew
+                      : (currentUser.subscriptionAutoRenew ?? null),
                   emailVerified: true,
                 };
                 set({ user: updatedUser });
@@ -596,6 +633,37 @@ export const useAuthStore = create<AuthState>()(
       checkDeviceBanStatus: async () => {
         set({ isDeviceBanned: false });
         return false;
+      },
+
+      applySubscriptionStatus: (status: SubscriptionStatusDTO) => {
+        const currentUser = get().user;
+        if (!currentUser) return;
+
+        set({
+          user: {
+            ...currentUser,
+            isPremium: status.isPremium,
+            subscriptionProvider: status.provider ?? null,
+            subscriptionStatus: status.status ?? null,
+            subscriptionPlanName: status.planName ?? null,
+            subscriptionExpiresAt: status.expiresAt ?? null,
+            subscriptionAutoRenew: status.autoRenew ?? null,
+          },
+        });
+      },
+
+      syncSubscriptionStatus: async () => {
+        const { user, isGuest } = get();
+        if (!user || isGuest) return null;
+
+        try {
+          const status = await subscriptionApiService.getMySubscription();
+          get().applySubscriptionStatus(status);
+          return status;
+        } catch (err) {
+          console.warn("AuthStore: Erro ao sincronizar assinatura:", err);
+          return null;
+        }
       },
     }),
     {

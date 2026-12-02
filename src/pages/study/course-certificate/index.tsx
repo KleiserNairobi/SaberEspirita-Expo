@@ -28,6 +28,7 @@ import {
 import { BottomSheetMessage } from "@/components/BottomSheetMessage";
 import { BottomSheetMessageConfig } from "@/components/BottomSheetMessage/types";
 import { Button } from "@/components/Button";
+import { PostCompletionPremiumBanner } from "@/components/PostCompletionPremiumBanner";
 import { useCourseProgress } from "@/hooks/queries/useCourseProgress";
 import { useCourse } from "@/hooks/queries/useCourses";
 import { useAppTheme } from "@/hooks/useAppTheme";
@@ -546,6 +547,13 @@ export function CourseCertificateScreen() {
               <Text style={styles.homeButtonText}>Voltar ao Início</Text>
             </TouchableOpacity>
           </View>
+        )}
+
+        {(isEligible || isIssued) && !course?.isPremium && (
+          <PostCompletionPremiumBanner
+            courseTitle={course?.title}
+            style={{ marginTop: theme.spacing.lg }}
+          />
         )}
       </ScrollView>
 

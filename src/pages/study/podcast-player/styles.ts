@@ -107,4 +107,44 @@ export const createStyles = (theme: ITheme) =>
       justifyContent: "center",
       alignItems: "center",
     },
+    lockedContainer: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: theme.spacing.lg,
+      gap: theme.spacing.sm,
+    },
+    lockedTitle: {
+      ...theme.text("lg", "semibold", theme.colors.text),
+      textAlign: "center",
+      marginTop: theme.spacing.sm,
+    },
+    lockedDescription: {
+      ...theme.text("md", "regular", theme.colors.textSecondary),
+      textAlign: "center",
+      lineHeight: 22,
+      marginBottom: theme.spacing.sm,
+    },
+    lockedPrimaryButton: {
+      backgroundColor: theme.colors.primary,
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.sm,
+      borderRadius: theme.radius.sm,
+      elevation: 0,
+    },
+    lockedPrimaryButtonText: {
+      ...theme.text("sm", "bold", theme.colors.onPrimary),
+    },
+    lockedSecondaryButton: {
+      backgroundColor: theme.colors.card,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.sm,
+      borderRadius: theme.radius.sm,
+      elevation: 0,
+    },
+    lockedSecondaryButtonText: {
+      ...theme.text("sm", "semibold", theme.colors.textSecondary),
+    },
   });
