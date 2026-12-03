@@ -3,7 +3,12 @@ import { ForumReactionType } from "@/types/forum";
 export type NotificationType =
   | "forum_reaction_received"
   | "forum_new_comment_thread"
-  | "admin_broadcast";
+  | "admin_broadcast"
+  | "prayer_milestone_reached"
+  | "prayer_support_received"
+  | "prayer_gratitude_received"
+  | "prayer_request_moderated"
+  | "prayer_request_reported";
 
 export interface NotificationItem {
   id: string;
@@ -23,4 +28,5 @@ export interface NotificationItem {
   title?: string | null;
   /** Usado por admin_broadcast: corpo da mensagem */
   body?: string | null;
+  prayerRequestId?: string | null;
 }

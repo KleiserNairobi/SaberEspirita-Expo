@@ -24,13 +24,14 @@ export const createStyles = (theme: ITheme) =>
     headerActions: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 12,
+      gap: theme.spacing.sm,
     },
     headerAction: {
+      position: "relative",
       width: 40,
       height: 40,
-      borderRadius: 20,
-      backgroundColor: `${theme.colors.primary}10`,
+      borderRadius: theme.radius.full,
+      backgroundColor: `${theme.colors.primary}15`,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -100,6 +101,17 @@ export const createStyles = (theme: ITheme) =>
       borderWidth: 2,
       borderColor: theme.colors.card,
       zIndex: 10,
+    },
+    notificationDot: {
+      position: "absolute",
+      top: -2,
+      right: -2,
+      width: 12,
+      height: 12,
+      borderRadius: theme.radius.full,
+      backgroundColor: theme.colors.error,
+      borderWidth: 2,
+      borderColor: theme.colors.background,
     },
     // Estilos específicos para Tablet
     tabletHeader: {

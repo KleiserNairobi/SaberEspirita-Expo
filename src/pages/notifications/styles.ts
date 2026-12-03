@@ -141,4 +141,24 @@ export const createStyles = (theme: ITheme) =>
     loadMoreText: {
       ...theme.text("sm", "semibold", theme.colors.primary),
     },
+    inlineGratitudeButton: {
+      alignSelf: "flex-start",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: theme.spacing.xs,
+      marginTop: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: theme.spacing.xs,
+      borderRadius: theme.radius.full,
+      borderWidth: 1,
+      borderColor: theme.colors.primary,
+      backgroundColor: `${theme.colors.primary}10`,
+    },
+    inlineGratitudeButtonDone: {
+      borderColor: `${theme.colors.success}50`,
+      backgroundColor: `${theme.colors.success}15`,
+    },
+    inlineGratitudeText: {
+      ...theme.text("xs", "semibold", theme.colors.primary),
+    },
   });

@@ -45,7 +45,7 @@ export const createStyles = (theme: ITheme) =>
       width: 12,
       height: 12,
       borderRadius: theme.radius.full,
-      backgroundColor: theme.colors.success,
+      backgroundColor: theme.colors.error,
       borderWidth: 2,
       borderColor: theme.colors.background,
     },

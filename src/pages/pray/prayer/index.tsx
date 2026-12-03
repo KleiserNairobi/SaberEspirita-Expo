@@ -25,9 +25,12 @@ import { usePrayer } from "@/pages/pray/hooks/usePrayer";
 import { createStyles } from "@/pages/pray/prayer/styles";
 import { PrayStackParamList } from "@/routers/types";
 import { statsApiService } from "@/services/api/statsApiService";
+import { prayerChainApiService } from "@/services/api/prayerChainApiService";
+import { PRAYER_CHAIN_KEYS } from "@/hooks/queries/usePrayerChain";
 import { useAmbientPlayerStore } from "@/stores/ambientPlayerStore";
 import { usePrayerFavoritesStore } from "@/stores/prayerFavoritesStore";
 import { useReaderPreferencesStore } from "@/stores/readerPreferencesStore";
+import { useVibrationNotebookStore } from "@/stores/vibrationNotebookStore";
 import { sharePrayer } from "@/utils/sharing";
 import { isSpeaking, speakText, stopSpeaking } from "@/utils/textToSpeech";
 import { getFooterVerticalPadding } from "@/utils/layout";
@@ -38,7 +41,7 @@ export function PrayerScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<PrayStackParamList>>();
   const route = useRoute<RouteProp<PrayStackParamList, "Prayer">>();
-  const { id } = route.params;
+  const { id, vibrationTarget } = route.params;
 
   const hasLogged = useRef(false);
   const [isNarrating, setIsNarrating] = useState(false);
@@ -139,6 +142,18 @@ export function PrayerScreen() {
       queryClient.invalidateQueries({ queryKey: ["prayers", "trending"] });
     }
 
+    if (vibrationTarget?.requestId) {
+      prayerChainApiService
+        .vibrate(vibrationTarget.requestId)
+        .then(() => {
+          queryClient.invalidateQueries({ queryKey: PRAYER_CHAIN_KEYS.all });
+        })
+        .catch(() => {});
+    }
+    if (vibrationTarget?.notebookIds?.length) {
+      useVibrationNotebookStore.getState().vibrateAllToday(vibrationTarget.notebookIds);
+    }
+
     // 2. Quando finalizamos e saímos, garantimos a destruição da trilha
     setPlaying(false);
     setCurrentTrack(null, null);
@@ -201,6 +216,12 @@ export function PrayerScreen() {
       >
         {/* Título da Oração (Alinhado à esquerda e escalável com Aa) */}
         <View style={styles.header}>
+          {vibrationTarget ? (
+            <View style={styles.vibrationBanner}>
+              <Text style={styles.vibrationBannerLabel}>Em vibração por</Text>
+              <Text style={styles.vibrationBannerName}>{vibrationTarget.name}</Text>
+            </View>
+          ) : null}
           <Text
             style={[
               styles.title,

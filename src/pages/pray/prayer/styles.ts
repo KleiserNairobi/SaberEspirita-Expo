@@ -15,6 +15,20 @@ export const createStyles = (theme: ITheme) =>
     header: {
       marginTop: theme.spacing.md,
       marginBottom: theme.spacing.md,
+      gap: theme.spacing.sm,
+    },
+    vibrationBanner: {
+      backgroundColor: `${theme.colors.primary}12`,
+      borderWidth: 1,
+      borderColor: `${theme.colors.primary}40`,
+      borderRadius: theme.radius.sm,
+      padding: theme.spacing.sm,
+    },
+    vibrationBannerLabel: {
+      ...theme.text("xs", "semibold", theme.colors.primary),
+    },
+    vibrationBannerName: {
+      ...theme.text("md", "semibold", theme.colors.text),
     },
     title: {
       ...theme.readingText("xxl", "semibold"),

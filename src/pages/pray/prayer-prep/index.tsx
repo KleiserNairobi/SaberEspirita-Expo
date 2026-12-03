@@ -1,17 +1,26 @@
+import { BottomSheetMessage } from "@/components/BottomSheetMessage";
+import { BottomSheetMessageConfig } from "@/components/BottomSheetMessage/types";
 import { useAppTheme } from "@/hooks/useAppTheme";
+import { PRAYER_CHAIN_KEYS } from "@/hooks/queries/usePrayerChain";
 import { AmbientEnvironmentCard } from "@/pages/pray/components/AmbientEnvironmentCard";
 import { usePrayer } from "@/pages/pray/hooks/usePrayer";
 import { PrayStackParamList } from "@/routers/types";
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { ArrowLeft, Play, Sparkles } from "lucide-react-native";
-import React, { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, BookOpen, Check, Play, Sparkles } from "lucide-react-native";
+import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Animated, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { createStyles } from "./styles";
 import { useAmbientPlayerStore } from "@/stores/ambientPlayerStore";
+import { useVibrationNotebookStore } from "@/stores/vibrationNotebookStore";
+import { prayerApiService } from "@/services/api/prayerApiService";
+import { prayerChainApiService } from "@/services/api/prayerChainApiService";
 import { statsApiService } from "@/services/api/statsApiService";
 import { useAmbientAudios } from "@/pages/pray/hooks/useAmbientAudios";
+import { IPrayer } from "@/types/prayer";
 import { getFooterVerticalPadding } from "@/utils/layout";
 
 type NavigationProp = NativeStackNavigationProp<PrayStackParamList, "PrayerPrep">;
@@ -22,9 +31,19 @@ export function PrayerPrepScreen() {
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
-  const route = useRoute<RouteParam>();
-  const { id } = route.params;
-  const { data: prayer, isLoading } = usePrayer(id);
+  const route = useRoute<RouteProp<PrayStackParamList, "PrayerPrep">>();
+  const { id, vibrationTarget } = route.params || {};
+  const queryClient = useQueryClient();
+  const { data: prayer, isLoading } = usePrayer(id ?? "");
+  const [isCompletingVibration, setIsCompletingVibration] = useState(false);
+  const [isLoadingGuidedPrayer, setIsLoadingGuidedPrayer] = useState(false);
+  const messageSheetRef = useRef<BottomSheetModal>(null);
+  const [messageConfig, setMessageConfig] = useState<BottomSheetMessageConfig | null>(null);
+
+  function showMessage(config: BottomSheetMessageConfig) {
+    setMessageConfig(config);
+    setTimeout(() => messageSheetRef.current?.present(), 100);
+  }
   const { isDownloading, currentTrack, currentAudioId, setPlaying, setCurrentTrack } = useAmbientPlayerStore();
   const { data: audios } = useAmbientAudios();
 
@@ -122,10 +141,139 @@ export function PrayerPrepScreen() {
       }
     }
 
-    navigation.navigate("Prayer", { id });
+    navigation.navigate("Prayer", {
+      id: id!,
+      vibrationTarget,
+    });
   }
 
-  if (isLoading) {
+  function mapTargetCategoryToMoment(category?: string): string {
+    switch (category) {
+      case "SAUDE":
+        return "POR-CURA";
+      case "PAZ":
+        return "POR-PAZ";
+      case "ANIMO":
+        return "POR-ANIMO";
+      case "GRATIDAO":
+        return "POR-GRATIDAO";
+      default:
+        return "POR-ALGUEM";
+    }
+  }
+
+  async function handleFinishVibrationOnly() {
+    if (!vibrationTarget || isCompletingVibration) return;
+    setIsCompletingVibration(true);
+    try {
+      if (vibrationTarget.requestId) {
+        await prayerChainApiService.vibrate(vibrationTarget.requestId);
+        await queryClient.invalidateQueries({ queryKey: PRAYER_CHAIN_KEYS.all });
+      }
+      if (vibrationTarget.notebookIds?.length) {
+        await useVibrationNotebookStore
+          .getState()
+          .vibrateAllToday(vibrationTarget.notebookIds);
+      }
+      setPlaying(false);
+      setCurrentTrack(null, null);
+      showMessage({
+        type: "success",
+        title: "Vibração concluída",
+        message: `Suas vibrações de paz e amparo por ${vibrationTarget.name} foram registradas.`,
+        primaryButton: {
+          label: "Amém",
+          onPress: () => {
+            messageSheetRef.current?.dismiss();
+            navigation.goBack();
+          },
+        },
+      });
+    } catch (error: any) {
+      showMessage({
+        type: "warning",
+        title: "Aviso",
+        message:
+          error?.response?.data?.message ||
+          "Não foi possível concluir a vibração neste momento.",
+        primaryButton: {
+          label: "Entendi",
+          onPress: () => messageSheetRef.current?.dismiss(),
+        },
+      });
+    } finally {
+      setIsCompletingVibration(false);
+    }
+  }
+
+  async function handleOpenGuidedPrayer() {
+    if (currentAudioId && !currentTrack && isDownloading) {
+      return;
+    }
+    setIsLoadingGuidedPrayer(true);
+    try {
+      const targetMoment = mapTargetCategoryToMoment(vibrationTarget?.category);
+      const cached = queryClient.getQueryData<IPrayer[]>([
+        "prayers",
+        "allWithCategories",
+        "v2",
+      ]);
+      const allPrayers =
+        cached && cached.length > 0 ? cached : await prayerApiService.getPrayers();
+
+      const chosen =
+        allPrayers.find(
+          (p) => p.categories?.includes(targetMoment) || p.categories?.includes("POR-ALGUEM")
+        ) ?? allPrayers[0];
+
+      if (!chosen) {
+        showMessage({
+          type: "info",
+          title: "Acervo indisponível",
+          message:
+            "Não encontramos uma prece guiada no momento. Você pode concluir a vibração diretamente.",
+          primaryButton: {
+            label: "Entendi",
+            onPress: () => messageSheetRef.current?.dismiss(),
+          },
+        });
+        return;
+      }
+
+      setPlaying(true);
+      if (currentAudioId && currentTrack) {
+        const activeAudio = audios?.find((a) => a.id === currentAudioId);
+        if (activeAudio) {
+          statsApiService.logEvent({
+            eventName: "ambient_play",
+            category: "audio",
+            label: activeAudio.title,
+          });
+        }
+      }
+
+      navigation.navigate("Prayer", {
+        id: chosen.id,
+        vibrationTarget,
+      });
+    } catch {
+      showMessage({
+        type: "error",
+        title: "Erro de conexão",
+        message: "Não foi possível carregar uma prece do acervo agora.",
+        primaryButton: {
+          label: "Entendi",
+          onPress: () => messageSheetRef.current?.dismiss(),
+        },
+      });
+    } finally {
+      setIsLoadingGuidedPrayer(false);
+    }
+  }
+
+  const isVibrationOnlyMode = Boolean(vibrationTarget) && !id;
+
+  if (!isVibrationOnlyMode && isLoading) {
     return (
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
         <View style={styles.loadingContainer}>
@@ -135,7 +283,7 @@ export function PrayerPrepScreen() {
     );
   }
 
-  if (!prayer) {
+  if (!isVibrationOnlyMode && !prayer) {
     return (
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
         <View style={styles.loadingContainer}>
@@ -188,11 +336,32 @@ export function PrayerPrepScreen() {
         style={contentStyle}
       >
         <View style={styles.messageContainer}>
-          <Text style={styles.title}>{prayer.title}</Text>
+          <Text style={styles.title}>
+            {isVibrationOnlyMode
+              ? "Momento de Vibração"
+              : prayer?.title || "Preparação para a Prece"}
+          </Text>
           <Text style={styles.subtitle}>
             {`Aquiete o coração e respire fundo. Se desejar,\n escolha uma melodia para elevar sua prece.`}
           </Text>
         </View>
+
+        {vibrationTarget ? (
+          <View style={styles.vibrationTargetWrapper}>
+            <View style={styles.vibrationTargetBadge}>
+              <Sparkles size={13} color={theme.colors.primary} />
+              <Text style={styles.vibrationTargetBadgeText}>Em vibração por</Text>
+            </View>
+            <View style={styles.vibrationTargetCard}>
+              <Text style={styles.vibrationTargetName}>{vibrationTarget.name}</Text>
+              {vibrationTarget.context ? (
+                <Text style={styles.vibrationTargetContext}>
+                  {vibrationTarget.context}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+        ) : null}
 
         <View style={styles.ambientContainer}>
           <AmbientEnvironmentCard variant="selector" />
@@ -205,30 +374,84 @@ export function PrayerPrepScreen() {
           getFooterVerticalPadding(insets, theme.spacing.md),
         ]}
       >
-        <TouchableOpacity
-          style={[styles.startButton, (isDownloading && currentAudioId) && { opacity: 0.6 }]}
-          onPress={handleStartPrayer}
-          activeOpacity={0.8}
-          disabled={isDownloading && !!currentAudioId}
-        >
-          {isDownloading && currentAudioId ? (
-            <ActivityIndicator 
-              color={theme.colors.background} 
-              size="small" 
-              style={{ marginRight: 10 }} 
-            />
-          ) : (
-            <Play
-              size={20}
-              color={theme.colors.background}
-              fill={theme.colors.background}
-            />
-          )}
-          <Text style={styles.startButtonText}>
-            {isDownloading && currentAudioId ? "Preparando Melodia..." : "Iniciar Prece"}
-          </Text>
-        </TouchableOpacity>
+        {isVibrationOnlyMode ? (
+          <View style={styles.vibrationFooterStack}>
+            <TouchableOpacity
+              style={[
+                styles.startButton,
+                isCompletingVibration && { opacity: 0.6 },
+              ]}
+              onPress={handleFinishVibrationOnly}
+              activeOpacity={0.8}
+              disabled={isCompletingVibration}
+            >
+              {isCompletingVibration ? (
+                <ActivityIndicator
+                  color={theme.colors.background}
+                  size="small"
+                  style={{ marginRight: theme.spacing.sm }}
+                />
+              ) : (
+                <Check size={20} color={theme.colors.background} />
+              )}
+              <Text style={styles.startButtonText}>
+                {isCompletingVibration ? "Registrando..." : "Concluir Vibração"}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.secondaryGuidedButton,
+                (isLoadingGuidedPrayer || (isDownloading && currentAudioId)) && {
+                  opacity: 0.6,
+                },
+              ]}
+              onPress={handleOpenGuidedPrayer}
+              activeOpacity={0.8}
+              disabled={isLoadingGuidedPrayer || (isDownloading && !!currentAudioId)}
+            >
+              {isLoadingGuidedPrayer ? (
+                <ActivityIndicator size="small" color={theme.colors.primary} />
+              ) : (
+                <BookOpen size={18} color={theme.colors.primary} />
+              )}
+              <Text style={styles.secondaryGuidedButtonText}>
+                Ler uma prece guiada do acervo
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity
+            style={[styles.startButton, (isDownloading && currentAudioId) && { opacity: 0.6 }]}
+            onPress={handleStartPrayer}
+            activeOpacity={0.8}
+            disabled={isDownloading && !!currentAudioId}
+          >
+            {isDownloading && currentAudioId ? (
+              <ActivityIndicator 
+                color={theme.colors.background} 
+                size="small" 
+                style={{ marginRight: 10 }} 
+              />
+            ) : (
+              <Play
+                size={20}
+                color={theme.colors.background}
+                fill={theme.colors.background}
+              />
+            )}
+            <Text style={styles.startButtonText}>
+              {isDownloading && currentAudioId ? "Preparando Melodia..." : "Iniciar Prece"}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
+
+      <BottomSheetMessage
+        ref={messageSheetRef}
+        config={messageConfig}
+        onDismiss={() => setMessageConfig(null)}
+      />
     </View>
   );
 }

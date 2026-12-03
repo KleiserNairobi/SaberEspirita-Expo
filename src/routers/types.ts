@@ -109,8 +109,28 @@ export type TabParamList = {
 export type PrayStackParamList = {
   PrayHome: undefined;
   AllPrayers: { initialCategory?: string };
-  PrayerPrep: { id: string };
-  Prayer: { id: string };
+  PrayerPrep: {
+    id?: string;
+    vibrationTarget?: {
+      name: string;
+      context?: string;
+      category?: string;
+      requestId?: string;
+      notebookIds?: string[];
+    };
+  };
+  Prayer: {
+    id: string;
+    vibrationTarget?: {
+      name: string;
+      context?: string;
+      category?: string;
+      requestId?: string;
+      notebookIds?: string[];
+    };
+  };
+  PrayerChain: { initialTab?: "comunidade" | "caderno" | "minhas" } | undefined;
+  CreatePrayerRequest: undefined;
   EmotionalChat: { initialMessage?: string; origin?: "medite" | "ore" } | undefined;
 };
 

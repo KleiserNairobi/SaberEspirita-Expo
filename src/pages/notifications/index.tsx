@@ -5,12 +5,15 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   ArrowLeft,
   Brain,
+  CheckCircle2,
   CheckCheck,
+  Flame,
   HandHeart,
   Heart,
   Lightbulb,
   Megaphone,
   MessageSquare,
+  ShieldAlert,
   Sparkles,
 } from "lucide-react-native";
 import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from "react-native";
@@ -23,6 +26,7 @@ import {
   useMarkNotificationRead,
   useNotifications,
 } from "@/hooks/queries/useNotifications";
+import { useSendGratitude } from "@/hooks/queries/usePrayerChain";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import type { AppStackParamList } from "@/routers/types";
 import { lessonApiService } from "@/services/api/lessonApiService";
@@ -52,6 +56,11 @@ function formatWhen(dateInput: Date | string | null | undefined): string {
 function getTitle(item: NotificationItem): string {
   if (item.type === "admin_broadcast") return item.title || "Aviso do sistema";
   if (item.type === "forum_reaction_received") return "Nova reação";
+  if (item.type === "prayer_milestone_reached") return item.title || "Vibrações recebidas";
+  if (item.type === "prayer_support_received") return item.title || "Apoio fraterno";
+  if (item.type === "prayer_gratitude_received") return item.title || "Gratidão recebida";
+  if (item.type === "prayer_request_moderated") return item.title || "Aviso da moderação";
+  if (item.type === "prayer_request_reported") return item.title || "Denúncia na Corrente";
   return "Novo comentário";
 }
 
@@ -67,7 +76,14 @@ function getReactionIcon(reactionType: string | null) {
 
 
 function renderItemText(item: NotificationItem, styles: any) {
-  if (item.type === "admin_broadcast") {
+  if (
+    item.type === "admin_broadcast" ||
+    item.type === "prayer_milestone_reached" ||
+    item.type === "prayer_support_received" ||
+    item.type === "prayer_gratitude_received" ||
+    item.type === "prayer_request_moderated" ||
+    item.type === "prayer_request_reported"
+  ) {
     return (
       <Text style={styles.rowSubtitle}>{item.body || ""}</Text>
     );
@@ -154,6 +170,8 @@ export function NotificationsScreen({ navigation }: Props) {
 
   const { mutateAsync: markRead } = useMarkNotificationRead();
   const { mutateAsync: markAllRead, isPending: isMarkingAll } = useMarkAllNotificationsRead();
+  const { mutateAsync: sendGratitude, isPending: isSendingGratitude } = useSendGratitude();
+  const [thankedIds, setThankedIds] = useState<Record<string, boolean>>({});
 
   const items = useMemo(() => {
     const pages = data?.pages ?? [];
@@ -175,6 +193,20 @@ export function NotificationsScreen({ navigation }: Props) {
 
       // admin_broadcast: sem destino de navegação
       if (item.type === "admin_broadcast") {
+        return;
+      }
+
+      if (item.type.startsWith("prayer_")) {
+        (navigation as any).navigate("Tabs", {
+          screen: "PrayTab",
+          params: {
+            screen: "PrayerChain",
+            params: {
+              initialTab:
+                item.type === "prayer_gratitude_received" ? "comunidade" : "minhas",
+            },
+          },
+        });
         return;
       }
 
@@ -320,7 +352,21 @@ export function NotificationsScreen({ navigation }: Props) {
                   ? Megaphone
                   : item.type === "forum_reaction_received"
                   ? getReactionIcon(item.reactionType)
+                  : item.type === "prayer_milestone_reached"
+                  ? Flame
+                  : item.type === "prayer_support_received"
+                  ? HandHeart
+                  : item.type === "prayer_gratitude_received"
+                  ? Heart
+                  : item.type === "prayer_request_moderated" || item.type === "prayer_request_reported"
+                  ? ShieldAlert
                   : MessageSquare;
+
+              const canSendGratitude =
+                (item.type === "prayer_milestone_reached" ||
+                  item.type === "prayer_support_received") &&
+                Boolean(item.prayerRequestId);
+              const alreadyThanked = Boolean(thankedIds[item.id]);
 
               const iconColor = theme.colors.primary;
 
@@ -343,6 +389,64 @@ export function NotificationsScreen({ navigation }: Props) {
                       <Text style={styles.rowWhen}>{formatWhen(item.createdAt)}</Text>
                     </View>
                     {renderItemText(item, styles)}
+
+                    {canSendGratitude && item.prayerRequestId ? (
+                      <TouchableOpacity
+                        style={[
+                          styles.inlineGratitudeButton,
+                          alreadyThanked && styles.inlineGratitudeButtonDone,
+                        ]}
+                        disabled={alreadyThanked || isSendingGratitude}
+                        onPress={async (e) => {
+                          e.stopPropagation();
+                          try {
+                            await sendGratitude(item.prayerRequestId!);
+                            setThankedIds((prev) => ({ ...prev, [item.id]: true }));
+                            if (isUnread) {
+                              markRead(item.id).catch(() => {});
+                            }
+                            setMessageConfig({
+                              type: "success",
+                              title: "Gratidão enviada",
+                              message: "Seus irmãos da Corrente receberam seu agradecimento.",
+                              primaryButton: {
+                                label: "Amém",
+                                onPress: () => bottomSheetRef.current?.dismiss(),
+                              },
+                            });
+                            setTimeout(() => bottomSheetRef.current?.present(), 100);
+                          } catch (error: any) {
+                            setMessageConfig({
+                              type: "warning",
+                              title: "Aviso",
+                              message:
+                                error?.response?.data?.message ||
+                                "Não foi possível enviar a gratidão agora.",
+                              primaryButton: {
+                                label: "Entendi",
+                                onPress: () => bottomSheetRef.current?.dismiss(),
+                              },
+                            });
+                            setTimeout(() => bottomSheetRef.current?.present(), 100);
+                          }
+                        }}
+                        activeOpacity={0.75}
+                      >
+                        {alreadyThanked ? (
+                          <CheckCircle2 size={13} color={theme.colors.success} />
+                        ) : (
+                          <Heart size={13} color={theme.colors.primary} />
+                        )}
+                        <Text
+                          style={[
+                            styles.inlineGratitudeText,
+                            alreadyThanked && { color: theme.colors.success },
+                          ]}
+                        >
+                          {alreadyThanked ? "Gratidão enviada" : "Enviar gratidão"}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : null}
                   </View>
                 </TouchableOpacity>
               );

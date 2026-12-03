@@ -5,21 +5,24 @@ import { RefreshControl, ScrollView, Text, TouchableOpacity, View } from "react-
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQueryClient } from "@tanstack/react-query";
-import { BookOpen, Heart } from "lucide-react-native";
+import { Bell, BookOpen, Heart } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useHasUnreadNotifications } from "@/hooks/queries/useNotifications";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { useResponsiveLayout } from "@/hooks/useResponsiveLayout";
 import { AIChatCard } from "@/pages/pray/components/AIChatCard";
 import { MoodSelector } from "@/pages/pray/components/MoodSelector";
+import { PrayerChainCard } from "@/pages/pray/components/PrayerChainCard";
 import { TrendingPrayers } from "@/pages/pray/components/TrendingPrayers";
 import { WelcomingHero } from "@/pages/pray/components/WelcomingHero";
 import { createStyles } from "@/pages/pray/styles";
-import { PrayStackParamList } from "@/routers/types";
+import { AppStackParamList, PrayStackParamList } from "@/routers/types";
 import { useAmbientPlayerStore } from "@/stores/ambientPlayerStore";
 import { useAuth } from "@/stores/authStore";
 import { useMoodStore } from "@/stores/moodStore";
 import { usePrayerFavoritesStore } from "@/stores/prayerFavoritesStore";
+import { useVibrationNotebookStore } from "@/stores/vibrationNotebookStore";
 
 // Removed MOMENT_ICONS mapping
 
@@ -28,8 +31,9 @@ export default function PrayScreen() {
   const { isCompact } = useResponsiveLayout();
   const isTablet = !isCompact;
   const styles = createStyles(theme);
-  const navigation = useNavigation<NativeStackNavigationProp<PrayStackParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList & PrayStackParamList>>();
   const { user } = useAuth();
+  const { data: hasUnreadNotifications = false } = useHasUnreadNotifications();
   const { currentMood, checkDayTransition } = useMoodStore();
 
   const { setPlaying, setCurrentTrack } = useAmbientPlayerStore();
@@ -38,6 +42,7 @@ export default function PrayScreen() {
   React.useEffect(() => {
     if (user?.uid) {
       syncWithFirebase(user.uid);
+      useVibrationNotebookStore.getState().syncFromServer();
     }
   }, [user?.uid, syncWithFirebase]);
 
@@ -51,11 +56,16 @@ export default function PrayScreen() {
         queryClient.invalidateQueries({ queryKey: ["prayers"] }),
         queryClient.invalidateQueries({ queryKey: ["prayerCategories"] }),
         queryClient.invalidateQueries({ queryKey: ["trendingPrayers"] }),
+        queryClient.invalidateQueries({ queryKey: ["prayer-chain"] }),
+        queryClient.invalidateQueries({ queryKey: ["notificationsHasUnread"] }),
       ]);
+      if (user?.uid) {
+        useVibrationNotebookStore.getState().syncFromServer();
+      }
     } finally {
       setRefreshing(false);
     }
-  }, [queryClient]);
+  }, [queryClient, user?.uid]);
 
   // Checa virada de dia e desliga áudio da Oração passada ao focar na tela
   useFocusEffect(
@@ -116,6 +126,16 @@ export default function PrayScreen() {
             >
               <BookOpen size={20} color={theme.colors.primary} />
             </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.headerAction}
+              onPress={() => navigation.navigate("Notifications")}
+              activeOpacity={0.8}
+              accessibilityLabel="Abrir Notificações"
+            >
+              <Bell size={20} color={theme.colors.primary} />
+              {hasUnreadNotifications && <View style={styles.notificationDot} />}
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -125,6 +145,7 @@ export default function PrayScreen() {
             <View style={styles.tabletLeftColumn}>
               <MoodSelector style={styles.tabletFirstCard} />
               <WelcomingHero style={styles.tabletCard} />
+              <PrayerChainCard style={styles.tabletCard} />
               <AIChatCard onPress={handleAIChatPress} style={styles.tabletCard} />
             </View>
             <View style={styles.tabletRightColumn}>
@@ -139,6 +160,7 @@ export default function PrayScreen() {
             {/* Fluxo de Acolhimento Smartphone: Identificação -> Sugestão -> Assistência */}
             <MoodSelector />
             <WelcomingHero />
+            <PrayerChainCard />
             <AIChatCard onPress={handleAIChatPress} />
             <TrendingPrayers />
           </>
