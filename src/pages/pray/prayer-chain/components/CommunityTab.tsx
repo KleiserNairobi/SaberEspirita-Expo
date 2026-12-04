@@ -130,7 +130,7 @@ export function CommunityTab() {
       showMessage({
         type: "success",
         title: "Vibração registrada",
-        message: "Sua prece foi somada à Corrente.",
+        message: "Sua prece foi somada ao Mural.",
         primaryButton: {
           label: "Amém",
           onPress: () => messageSheetRef.current?.dismiss(),
@@ -402,10 +402,9 @@ export function CommunityTab() {
 
       <BottomSheetModal
         ref={optionsSheetRef}
-        snapPoints={["32%"]}
-        enableDynamicSizing={false}
-        backgroundStyle={{ backgroundColor: theme.colors.background }}
-        handleIndicatorStyle={{ backgroundColor: theme.colors.muted }}
+        enableDynamicSizing={true}
+        backgroundStyle={styles.bottomSheetBackground}
+        handleIndicatorStyle={styles.bottomSheetHandle}
         backdropComponent={(props) => (
           <BottomSheetBackdrop
             {...props}
@@ -418,30 +417,32 @@ export function CommunityTab() {
         <BottomSheetView
           style={[
             styles.sheetContent,
-            { paddingBottom: Math.max(insets.bottom, theme.spacing.lg) },
+            { paddingBottom: Math.max(insets.bottom, theme.spacing.lg) + theme.spacing.sm },
           ]}
         >
           <Text style={styles.sheetTitle}>Opções do pedido</Text>
 
-          <TouchableOpacity
-            style={styles.sheetOptionRow}
-            onPress={handleHideRequest}
-            activeOpacity={0.75}
-          >
-            <EyeOff size={18} color={theme.colors.textSecondary} />
-            <Text style={styles.sheetOptionText}>Ocultar para mim</Text>
-          </TouchableOpacity>
+          <View style={{ gap: theme.spacing.sm }}>
+            <TouchableOpacity
+              style={styles.sheetSoftPrimaryButton}
+              onPress={handleHideRequest}
+              activeOpacity={0.75}
+            >
+              <EyeOff size={20} color={theme.colors.primary} />
+              <Text style={styles.sheetSoftPrimaryButtonText}>Ocultar para mim</Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.sheetOptionRow}
-            onPress={handleOpenReport}
-            activeOpacity={0.75}
-          >
-            <Flag size={18} color={theme.colors.error} />
-            <Text style={[styles.sheetOptionText, { color: theme.colors.error }]}>
-              Denunciar conteúdo impróprio
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.sheetSoftDangerButton}
+              onPress={handleOpenReport}
+              activeOpacity={0.75}
+            >
+              <Flag size={20} color={theme.colors.error} />
+              <Text style={styles.sheetSoftDangerButtonText}>
+                Denunciar conteúdo impróprio
+              </Text>
+            </TouchableOpacity>
+          </View>
         </BottomSheetView>
       </BottomSheetModal>
 

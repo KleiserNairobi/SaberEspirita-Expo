@@ -9,6 +9,7 @@ import {
   PrayerRequestItem,
 } from "@/types/prayerChain";
 import { createStyles } from "../styles";
+import { SupportReactionIcon } from "./SupportReactionIcon";
 
 interface PrayerRequestCardProps {
   item: PrayerRequestItem;
@@ -49,14 +50,9 @@ export function PrayerRequestCard({
     <View style={styles.requestCard}>
       <View style={styles.requestHeader}>
         <View style={styles.authorRow}>
-          <View
-            style={[
-              styles.initialsCircle,
-              item.isAnonymous && styles.initialsCircleAnon,
-            ]}
-          >
+          <View style={styles.initialsCircle}>
             {item.isAnonymous || !item.authorInitials ? (
-              <Sparkles size={16} color={theme.colors.reflection} />
+              <Sparkles size={18} color={theme.colors.primary} />
             ) : (
               <Text style={styles.initialsText}>{item.authorInitials}</Text>
             )}
@@ -104,23 +100,19 @@ export function PrayerRequestCard({
 
       <Text style={styles.requestContent}>{item.content}</Text>
 
-      {item.systemWelcome && (
-        <View style={styles.welcomeNote}>
-          <Sparkles size={13} color={theme.colors.primary} />
-          <Text style={styles.welcomeNoteText}>
-            Acolhimento inicial da Comunidade Saber Espírita ativo
-          </Text>
-        </View>
-      )}
-
       {supportEntries.length > 0 && (
         <View style={styles.supportChipsRow}>
           {supportEntries.map(([key, count]) => {
             const opt = PRAYER_SUPPORT_OPTIONS.find((o) => o.type === key);
             return (
               <View key={key} style={styles.supportChip}>
+                <SupportReactionIcon
+                  type={key}
+                  size={12}
+                  color={theme.colors.primary}
+                />
                 <Text style={styles.supportChipText}>
-                  {opt ? `${opt.emoji} ${opt.label}` : key} • {count}
+                  {opt ? opt.label : key} • {count}
                 </Text>
               </View>
             );
@@ -132,9 +124,13 @@ export function PrayerRequestCard({
         <View style={styles.intercessionCountRow}>
           <Flame size={15} color={theme.colors.warning} />
           <Text style={styles.intercessionCountText}>
-            {item.intercessionsCount === 1
-              ? "1 vibração"
-              : `${item.intercessionsCount} vibrações`}
+            {item.intercessionsCount <= 0
+              ? item.isMine
+                ? "Aguardando vibrações"
+                : "Seja o primeiro a vibrar"
+              : item.intercessionsCount === 1
+                ? "1 vibração"
+                : `${item.intercessionsCount} vibrações`}
           </Text>
         </View>
 

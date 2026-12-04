@@ -16,6 +16,7 @@ import {
   PrayerSupportType,
 } from "@/types/prayerChain";
 import { createStyles } from "../styles";
+import { SupportReactionIcon } from "./SupportReactionIcon";
 
 interface VibrateActionBottomSheetProps {
   request: PrayerRequestItem | null;
@@ -50,8 +51,8 @@ export const VibrateActionBottomSheet = forwardRef<
       ref={ref}
       snapPoints={snapPoints}
       enableDynamicSizing={false}
-      backgroundStyle={{ backgroundColor: theme.colors.background }}
-      handleIndicatorStyle={{ backgroundColor: theme.colors.muted }}
+      backgroundStyle={styles.bottomSheetBackground}
+      handleIndicatorStyle={styles.bottomSheetHandle}
       backdropComponent={(props) => (
         <BottomSheetBackdrop
           {...props}
@@ -122,9 +123,12 @@ export const VibrateActionBottomSheet = forwardRef<
                       onPress={() => onSendSupport(request, opt.type)}
                       activeOpacity={0.75}
                     >
-                      <Text style={styles.supportOptionText}>
-                        {opt.emoji} {opt.label}
-                      </Text>
+                      <SupportReactionIcon
+                        type={opt.type}
+                        size={14}
+                        color={theme.colors.primary}
+                      />
+                      <Text style={styles.supportOptionText}>{opt.label}</Text>
                     </TouchableOpacity>
                   );
                 })}

@@ -111,11 +111,10 @@ export const PRAYER_CATEGORY_META: Record<
 
 export const PRAYER_SUPPORT_OPTIONS: Array<{
   type: PrayerSupportType;
-  emoji: string;
   label: string;
 }> = [
-  { type: "ENVIANDO_LUZ", emoji: "🕯️", label: "Enviando luz" },
-  { type: "EM_PRECE", emoji: "🙏", label: "Estou em prece por você" },
-  { type: "PAZ_E_FORCA", emoji: "🕊️", label: "Paz e serenidade" },
-  { type: "FORCA_E_FE", emoji: "💛", label: "Força e fé" },
+  { type: "ENVIANDO_LUZ", label: "Enviando luz" },
+  { type: "EM_PRECE", label: "Estou em prece por você" },
+  { type: "PAZ_E_FORCA", label: "Paz e serenidade" },
+  { type: "FORCA_E_FE", label: "Força e fé" },
 ];

@@ -71,7 +71,7 @@ export function CreatePrayerRequestScreen() {
       showMessage({
         type: "success",
         title: "Pedido publicado",
-        message: "Seu pedido já está na Corrente de Preces com acolhimento da comunidade.",
+        message: "Seu pedido já está publicado no Mural de Preces.",
         primaryButton: {
           label: "Amém",
           onPress: () => {
@@ -208,7 +208,7 @@ export function CreatePrayerRequestScreen() {
           </View>
 
           <Button
-            title="Publicar na Corrente"
+            title="Publicar no Mural"
             loading={createMutation.isPending}
             onPress={handleSubmit}
             fullWidth

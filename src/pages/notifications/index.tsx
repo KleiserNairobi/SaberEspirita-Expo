@@ -60,7 +60,7 @@ function getTitle(item: NotificationItem): string {
   if (item.type === "prayer_support_received") return item.title || "Apoio fraterno";
   if (item.type === "prayer_gratitude_received") return item.title || "Gratidão recebida";
   if (item.type === "prayer_request_moderated") return item.title || "Aviso da moderação";
-  if (item.type === "prayer_request_reported") return item.title || "Denúncia na Corrente";
+  if (item.type === "prayer_request_reported") return item.title || "Denúncia no Mural";
   return "Novo comentário";
 }
 
@@ -408,7 +408,7 @@ export function NotificationsScreen({ navigation }: Props) {
                             setMessageConfig({
                               type: "success",
                               title: "Gratidão enviada",
-                              message: "Seus irmãos da Corrente receberam seu agradecimento.",
+                              message: "Os irmãos que vibraram por você receberam seu agradecimento.",
                               primaryButton: {
                                 label: "Amém",
                                 onPress: () => bottomSheetRef.current?.dismiss(),

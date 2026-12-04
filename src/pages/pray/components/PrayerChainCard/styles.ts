@@ -4,9 +4,9 @@ import { ITheme } from "@/configs/theme/types";
 export const createStyles = (theme: ITheme) =>
   StyleSheet.create({
     wrapper: {
-      marginHorizontal: theme.spacing.lg,
-      marginTop: theme.spacing.md,
-      marginBottom: theme.spacing.sm,
+      marginHorizontal: theme.spacing.md + theme.spacing.xs,
+      marginTop: theme.spacing.xs,
+      marginBottom: theme.spacing.md + theme.spacing.xs,
       position: "relative",
     },
     card: {

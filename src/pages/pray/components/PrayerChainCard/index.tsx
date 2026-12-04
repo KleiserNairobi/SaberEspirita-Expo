@@ -38,7 +38,7 @@ export function PrayerChainCard({ style }: PrayerChainCardProps) {
 
       <View style={styles.card}>
         <View style={styles.headerRow}>
-          <Text style={styles.title}>Corrente de Preces</Text>
+          <Text style={styles.title}>Mural de Preces</Text>
         </View>
 
         <Text style={styles.subtitle}>
@@ -66,7 +66,7 @@ export function PrayerChainCard({ style }: PrayerChainCardProps) {
         </View>
 
         <View style={styles.ctaRow}>
-          <Text style={styles.ctaText}>Entrar na Corrente de Preces</Text>
+          <Text style={styles.ctaText}>Abrir Mural de Preces</Text>
           <ArrowRight size={16} color={theme.colors.primary} />
         </View>
       </View>

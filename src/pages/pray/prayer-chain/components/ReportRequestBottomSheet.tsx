@@ -6,7 +6,6 @@ import {
   BottomSheetScrollView,
   BottomSheetTextInput,
 } from "@gorhom/bottom-sheet";
-import { AlertTriangle } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
@@ -38,7 +37,7 @@ export const ReportRequestBottomSheet = forwardRef<
   const { theme } = useAppTheme();
   const insets = useSafeAreaInsets();
   const styles = createStyles(theme);
-  const snapPoints = useMemo(() => ["75%"], []);
+  const snapPoints = useMemo(() => ["85%"], []);
 
   const [selectedReason, setSelectedReason] = useState<string | null>(null);
   const [details, setDetails] = useState("");
@@ -59,8 +58,8 @@ export const ReportRequestBottomSheet = forwardRef<
         setSelectedReason(null);
         setDetails("");
       }}
-      backgroundStyle={{ backgroundColor: theme.colors.background }}
-      handleIndicatorStyle={{ backgroundColor: theme.colors.muted }}
+      backgroundStyle={styles.bottomSheetBackground}
+      handleIndicatorStyle={styles.bottomSheetHandle}
       backdropComponent={(props) => (
         <BottomSheetBackdrop
           {...props}
@@ -76,16 +75,17 @@ export const ReportRequestBottomSheet = forwardRef<
           { paddingBottom: Math.max(insets.bottom, theme.spacing.lg) + theme.spacing.md },
         ]}
       >
-        <View style={{ flexDirection: "row", alignItems: "center", gap: theme.spacing.sm }}>
-          <AlertTriangle size={20} color={theme.colors.warning} />
-          <Text style={styles.sheetTitle}>Denunciar pedido</Text>
+        <Text style={styles.sheetTitleCentered}>Denunciar pedido</Text>
+
+        <View style={styles.sheetWarningBox}>
+          <Text style={styles.sheetWarningText}>
+            Este pedido será ocultado para você imediatamente e enviado à moderação para cuidado com a comunidade.
+          </Text>
         </View>
 
-        <Text style={styles.sheetSubtitle}>
-          Este pedido será ocultado para você imediatamente e enviado à moderação para cuidado com a comunidade.
-        </Text>
+        <Text style={styles.fieldLabel}>Qual o motivo da denúncia?</Text>
 
-        <View style={{ gap: theme.spacing.xs }}>
+        <View style={{ gap: theme.spacing.sm }}>
           {REPORT_REASONS.map((reason) => {
             const active = selectedReason === reason;
             return (
@@ -95,14 +95,33 @@ export const ReportRequestBottomSheet = forwardRef<
                 onPress={() => setSelectedReason(reason)}
                 activeOpacity={0.75}
               >
-                <Text style={styles.sheetOptionText}>{reason}</Text>
+                <Text
+                  style={[
+                    styles.sheetOptionText,
+                    active && styles.sheetOptionTextSelected,
+                  ]}
+                >
+                  {reason}
+                </Text>
+                <View
+                  style={[
+                    styles.radioCircle,
+                    active && styles.radioCircleSelected,
+                  ]}
+                >
+                  {active ? <View style={styles.radioDot} /> : null}
+                </View>
               </TouchableOpacity>
             );
           })}
         </View>
 
         <BottomSheetTextInput
-          style={[styles.textInput, styles.textArea]}
+          style={[
+            styles.textInput,
+            styles.textArea,
+            { backgroundColor: theme.colors.card },
+          ]}
           placeholder="Observações adicionais (opcional)"
           placeholderTextColor={theme.colors.muted}
           multiline
@@ -111,14 +130,27 @@ export const ReportRequestBottomSheet = forwardRef<
           onChangeText={setDetails}
         />
 
-        <Button
-          title="Enviar denúncia e ocultar"
-          variant="danger"
-          disabled={!selectedReason || isSubmitting}
-          loading={isSubmitting}
-          onPress={handleConfirm}
-          fullWidth
-        />
+        <View style={{ gap: theme.spacing.sm }}>
+          <Button
+            title="Enviar denúncia e ocultar"
+            variant="danger"
+            disabled={!selectedReason || isSubmitting}
+            loading={isSubmitting}
+            onPress={handleConfirm}
+            fullWidth
+          />
+          <Button
+            title="Cancelar"
+            variant="outline"
+            disabled={isSubmitting}
+            onPress={() => {
+              if (ref && typeof ref !== "function") {
+                ref.current?.dismiss();
+              }
+            }}
+            fullWidth
+          />
+        </View>
       </BottomSheetScrollView>
     </BottomSheetModal>
   );

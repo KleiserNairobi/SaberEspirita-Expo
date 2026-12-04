@@ -121,7 +121,7 @@ export function MyPrayersTab() {
     showMessage({
       type: "question",
       title: "Excluir pedido",
-      message: "Deseja remover este pedido da Corrente de Preces?",
+      message: "Deseja remover este pedido do Mural de Preces?",
       primaryButton: {
         label: "Excluir",
         onPress: () => {

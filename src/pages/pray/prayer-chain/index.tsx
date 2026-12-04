@@ -42,7 +42,7 @@ export function PrayerChainScreen() {
       setMessageConfig({
         type: "info",
         title: "Acesse sua conta",
-        message: "Para publicar um pedido na Corrente de Preces, entre na sua conta na aba Conta.",
+        message: "Para publicar um pedido no Mural de Preces, entre na sua conta na aba Conta.",
         primaryButton: {
           label: "Entendi",
           onPress: () => messageSheetRef.current?.dismiss(),
@@ -67,7 +67,7 @@ export function PrayerChainScreen() {
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
-          <Text style={styles.headerTitle}>Corrente de Preces</Text>
+          <Text style={styles.headerTitle}>Mural de Preces</Text>
           <Text style={styles.headerSubtitle}>Prece, caridade e sintonia</Text>
         </View>
 
