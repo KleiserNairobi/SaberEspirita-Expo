@@ -151,7 +151,9 @@ export function PrayerScreen() {
         .catch(() => {});
     }
     if (vibrationTarget?.notebookIds?.length) {
-      useVibrationNotebookStore.getState().vibrateAllToday(vibrationTarget.notebookIds);
+      const notebookStore = useVibrationNotebookStore.getState();
+      notebookStore.vibrateAllToday(vibrationTarget.notebookIds);
+      notebookStore.markNotebookPrayedToday();
     }
 
     // 2. Quando finalizamos e saímos, garantimos a destruição da trilha
@@ -159,8 +161,12 @@ export function PrayerScreen() {
     setCurrentTrack(null, null);
 
     if (navigation.canGoBack()) {
-      // Retorna e mata a Preparação do caminho, parando nas listas (Origens)!
-      navigation.pop(2);
+      const routesCount = navigation.getState()?.routes?.length ?? 0;
+      if (vibrationTarget && routesCount >= 4) {
+        navigation.pop(3);
+      } else {
+        navigation.pop(2);
+      }
     } else {
       navigation.navigate("PrayHome");
     }

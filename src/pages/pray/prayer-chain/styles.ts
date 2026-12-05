@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+
 import { ITheme } from "@/configs/theme/types";
 
 export const createStyles = (theme: ITheme) =>
@@ -39,14 +40,14 @@ export const createStyles = (theme: ITheme) =>
       alignItems: "center",
       justifyContent: "center",
       gap: theme.spacing.xs,
-      backgroundColor: theme.colors.primary,
+      backgroundColor: `${theme.colors.primary}15`,
       paddingHorizontal: theme.spacing.md,
       paddingVertical: theme.spacing.sm,
       minHeight: 38,
       borderRadius: theme.radius.md,
     },
     newButtonText: {
-      ...theme.text("xs", "semibold", theme.colors.onPrimary),
+      ...theme.text("xs", "semibold", theme.colors.primary),
     },
     tabBar: {
       flexDirection: "row",
@@ -174,7 +175,7 @@ export const createStyles = (theme: ITheme) =>
       backgroundColor: theme.colors.card,
       borderWidth: 1,
       borderColor: theme.colors.border,
-      borderRadius: theme.radius.sm,
+      borderRadius: theme.radius.md,
       padding: theme.spacing.md,
       gap: theme.spacing.sm,
     },
@@ -251,21 +252,16 @@ export const createStyles = (theme: ITheme) =>
     supportChipsRow: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: theme.spacing.xs,
+      columnGap: theme.spacing.md,
+      rowGap: theme.spacing.xs,
     },
     supportChip: {
       flexDirection: "row",
       alignItems: "center",
       gap: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.sm,
-      paddingVertical: 2,
-      borderRadius: theme.radius.full,
-      backgroundColor: theme.colors.background,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
     },
     supportChipText: {
-      ...theme.text("xs", "medium", theme.colors.textSecondary),
+      ...theme.text("xs", "regular", theme.colors.textSecondary),
     },
     requestFooter: {
       flexDirection: "row",
@@ -351,21 +347,35 @@ export const createStyles = (theme: ITheme) =>
     sectionSubtext: {
       ...theme.text("sm", "regular", theme.colors.textSecondary),
     },
+    notebookSecondaryBtn: {
+      backgroundColor: theme.colors.card,
+      borderWidth: 1,
+      borderColor: theme.colors.muted,
+    },
+    completedActionBtn: {
+      backgroundColor: `${theme.colors.primary}20`,
+      borderWidth: 1,
+      borderColor: `${theme.colors.primary}40`,
+      opacity: 1,
+    },
+    completedActionBtnText: {
+      ...theme.text("md", "regular", theme.colors.textSecondary),
+    },
     formCard: {
       backgroundColor: theme.colors.card,
       borderWidth: 1,
       borderColor: theme.colors.border,
-      borderRadius: theme.radius.sm,
+      borderRadius: theme.radius.md,
       padding: theme.spacing.md,
       gap: theme.spacing.sm,
     },
     textInput: {
-      backgroundColor: theme.colors.background,
+      backgroundColor: theme.colors.card,
       borderWidth: 1,
       borderColor: theme.colors.border,
-      borderRadius: theme.radius.sm,
+      borderRadius: theme.radius.md,
       paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.sm,
+      paddingVertical: theme.spacing.md,
       ...theme.text("md", "regular", theme.colors.text),
     },
     textArea: {
@@ -378,7 +388,7 @@ export const createStyles = (theme: ITheme) =>
       backgroundColor: theme.colors.card,
       borderWidth: 1,
       borderColor: theme.colors.border,
-      borderRadius: theme.radius.sm,
+      borderRadius: theme.radius.md,
       padding: theme.spacing.md,
       gap: theme.spacing.sm,
     },
@@ -391,27 +401,38 @@ export const createStyles = (theme: ITheme) =>
       alignItems: "center",
       gap: theme.spacing.xs,
     },
+    notebookActionChip: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: theme.spacing.xs,
+      backgroundColor: `${theme.colors.muted}15`,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: theme.spacing.xs + 2,
+      minHeight: 32,
+      borderRadius: theme.radius.md,
+    },
+    notebookActionChipDone: {
+      backgroundColor: `${theme.colors.success}15`,
+    },
+    notebookActionIconChip: {
+      width: 32,
+      height: 32,
+      borderRadius: theme.radius.md,
+      backgroundColor: `${theme.colors.muted}15`,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    notebookActionChipText: {
+      ...theme.text("xs", "medium", theme.colors.textSecondary),
+    },
+    notebookActionChipTextDone: {
+      ...theme.text("xs", "medium", theme.colors.success),
+    },
     statsGrid: {
       flexDirection: "row",
-      gap: theme.spacing.sm,
+      gap: theme.spacing.md,
       marginTop: theme.spacing.sm,
-    },
-    statCard: {
-      flex: 1,
-      backgroundColor: `${theme.colors.primary}12`,
-      borderWidth: 1,
-      borderColor: `${theme.colors.primary}40`,
-      borderRadius: theme.radius.sm,
-      padding: theme.spacing.md,
-      alignItems: "center",
-      gap: theme.spacing.xs,
-    },
-    statNumber: {
-      ...theme.text("xxl", "bold", theme.colors.primary),
-    },
-    statLabel: {
-      ...theme.text("xs", "medium", theme.colors.textSecondary),
-      textAlign: "center",
     },
     myActionsRow: {
       flexDirection: "row",
@@ -622,12 +643,14 @@ export const createStyles = (theme: ITheme) =>
     },
     durationOption: {
       flex: 1,
-      padding: theme.spacing.md,
-      borderRadius: theme.radius.sm,
+      paddingVertical: theme.spacing.sm,
+      paddingHorizontal: theme.spacing.md,
+      borderRadius: theme.radius.md,
       borderWidth: 1,
       borderColor: theme.colors.border,
       backgroundColor: theme.colors.card,
       alignItems: "center",
+      justifyContent: "center",
     },
     durationOptionActive: {
       borderColor: theme.colors.primary,
@@ -635,6 +658,123 @@ export const createStyles = (theme: ITheme) =>
     },
     durationText: {
       ...theme.text("sm", "semibold", theme.colors.text),
+    },
+    selectorCard: {
+      backgroundColor: theme.colors.card,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      padding: theme.spacing.md,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: theme.spacing.sm,
+    },
+    selectorLeft: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: theme.spacing.sm,
+      flex: 1,
+    },
+    selectorIconCircle: {
+      width: 40,
+      height: 40,
+      borderRadius: theme.radius.full,
+      backgroundColor: `${theme.colors.primary}10`,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    selectorTextWrap: {
+      flex: 1,
+      gap: 2,
+    },
+    selectorTitle: {
+      ...theme.text("md", "medium", theme.colors.text),
+    },
+    selectorValue: {
+      ...theme.text("sm", "regular", theme.colors.textSecondary),
+    },
+    selectorActionPill: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: theme.spacing.xs,
+      backgroundColor: `${theme.colors.primary}10`,
+      paddingVertical: theme.spacing.xs,
+      paddingHorizontal: theme.spacing.sm,
+      borderRadius: theme.radius.sm,
+      borderWidth: 1,
+      borderColor: `${theme.colors.primary}20`,
+    },
+    selectorActionText: {
+      ...theme.text("xs", "semibold", theme.colors.textSecondary),
+    },
+    categorySheetHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: theme.spacing.lg,
+      paddingTop: theme.spacing.sm,
+      paddingBottom: theme.spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: `${theme.colors.primary}15`,
+    },
+    categorySheetHeaderText: {
+      flex: 1,
+      marginRight: theme.spacing.sm,
+    },
+    categorySheetTitle: {
+      ...theme.text("md", "bold", theme.colors.text),
+    },
+    categorySheetSubtitle: {
+      ...theme.text("xs", "regular", theme.colors.textSecondary),
+      marginTop: 2,
+    },
+    categorySheetClose: {
+      padding: theme.spacing.xs,
+    },
+    categorySheetList: {
+      paddingHorizontal: theme.spacing.lg,
+      paddingTop: theme.spacing.md,
+      gap: theme.spacing.sm,
+    },
+    categoryOptionCard: {
+      flexDirection: "row",
+      alignItems: "center",
+      padding: theme.spacing.md,
+      backgroundColor: `${theme.colors.primary}08`,
+      borderWidth: 1,
+      borderColor: `${theme.colors.primary}25`,
+      borderRadius: theme.radius.sm,
+      gap: theme.spacing.md,
+    },
+    categoryOptionCardSelected: {
+      backgroundColor: `${theme.colors.primary}18`,
+      borderColor: theme.colors.primary,
+    },
+    categoryOptionIconCircle: {
+      width: 40,
+      height: 40,
+      borderRadius: theme.radius.full,
+      backgroundColor: `${theme.colors.primary}15`,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    categoryOptionIconCircleSelected: {
+      backgroundColor: theme.colors.primary,
+    },
+    categoryOptionTextWrap: {
+      flex: 1,
+    },
+    categoryOptionLabel: {
+      ...theme.text("sm", "semibold", theme.colors.text),
+      marginBottom: 2,
+    },
+    categoryOptionLabelSelected: {
+      color: theme.colors.primary,
+    },
+    categoryOptionSubtitle: {
+      ...theme.text("xs", "regular", theme.colors.textSecondary),
+      lineHeight: 16,
     },
     switchRow: {
       flexDirection: "row",
@@ -644,7 +784,7 @@ export const createStyles = (theme: ITheme) =>
       backgroundColor: theme.colors.card,
       borderWidth: 1,
       borderColor: theme.colors.border,
-      borderRadius: theme.radius.sm,
+      borderRadius: theme.radius.md,
       padding: theme.spacing.md,
     },
     switchTextWrap: {

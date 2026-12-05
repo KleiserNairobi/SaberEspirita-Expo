@@ -1,5 +1,6 @@
 // Tipos para navegação type-safe
 import { IDailyWisdom } from "@/types/dailyWisdom";
+import { VibrationTargetParams } from "@/types/prayerChain";
 
 export type RootStackParamList = {
   Auth: undefined;
@@ -108,26 +109,17 @@ export type TabParamList = {
 
 export type PrayStackParamList = {
   PrayHome: undefined;
-  AllPrayers: { initialCategory?: string };
+  AllPrayers: {
+    initialCategory?: string;
+    vibrationTarget?: VibrationTargetParams;
+  };
   PrayerPrep: {
-    id?: string;
-    vibrationTarget?: {
-      name: string;
-      context?: string;
-      category?: string;
-      requestId?: string;
-      notebookIds?: string[];
-    };
+    id: string;
+    vibrationTarget?: VibrationTargetParams;
   };
   Prayer: {
     id: string;
-    vibrationTarget?: {
-      name: string;
-      context?: string;
-      category?: string;
-      requestId?: string;
-      notebookIds?: string[];
-    };
+    vibrationTarget?: VibrationTargetParams;
   };
   PrayerChain: { initialTab?: "comunidade" | "caderno" | "minhas" } | undefined;
   CreatePrayerRequest: undefined;

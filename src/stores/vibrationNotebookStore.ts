@@ -15,7 +15,7 @@ const zustandStorage = {
   },
 };
 
-function getTodayIsoDate(): string {
+export function getTodayIsoDate(): string {
   const now = new Date();
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, "0");
@@ -32,18 +32,21 @@ function withDailyStatus(item: VibrationNotebookItem, today: string): VibrationN
 
 interface VibrationNotebookState {
   items: VibrationNotebookItem[];
+  lastPrayedDate: string | null;
   isSyncing: boolean;
   syncFromServer: () => Promise<void>;
   addPerson: (personName: string, reason?: string) => Promise<void>;
   removePerson: (id: string) => Promise<void>;
   vibratePerson: (id: string) => Promise<void>;
   vibrateAllToday: (ids?: string[]) => Promise<void>;
+  markNotebookPrayedToday: () => void;
 }
 
 export const useVibrationNotebookStore = create<VibrationNotebookState>()(
   persist(
     (set, get) => ({
       items: [],
+      lastPrayedDate: null,
       isSyncing: false,
 
       syncFromServer: async () => {
@@ -174,6 +177,10 @@ export const useVibrationNotebookStore = create<VibrationNotebookState>()(
             }
           }
         }
+      },
+
+      markNotebookPrayedToday: () => {
+        set({ lastPrayedDate: getTodayIsoDate() });
       },
     }),
     {

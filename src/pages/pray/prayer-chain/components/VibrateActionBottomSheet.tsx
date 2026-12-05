@@ -5,7 +5,7 @@ import {
   BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
-import { Check, Sparkles, Wind } from "lucide-react-native";
+import { BookOpen, Check, Sparkles } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
@@ -22,7 +22,7 @@ interface VibrateActionBottomSheetProps {
   request: PrayerRequestItem | null;
   isVibrating: boolean;
   isSendingSupport: boolean;
-  onEnterPrayerPrep: (request: PrayerRequestItem) => void;
+  onChoosePrayer: (request: PrayerRequestItem) => void;
   onQuickVibrate: (request: PrayerRequestItem) => void;
   onSendSupport: (request: PrayerRequestItem, reactionType: PrayerSupportType) => void;
 }
@@ -35,7 +35,7 @@ export const VibrateActionBottomSheet = forwardRef<
     request,
     isVibrating,
     isSendingSupport,
-    onEnterPrayerPrep,
+    onChoosePrayer,
     onQuickVibrate,
     onSendSupport,
   },
@@ -71,36 +71,41 @@ export const VibrateActionBottomSheet = forwardRef<
         {request ? (
           <>
             <Text style={styles.sheetTitle}>
-              Vibrar por {request.authorDisplayName}
+              Apoiar {request.authorDisplayName}
             </Text>
             <Text style={styles.sheetSubtitle} numberOfLines={3}>
               "{request.content}"
             </Text>
 
             <Button
-              title="Entrar em prece e vibrar"
-              onPress={() => onEnterPrayerPrep(request)}
-              icon={<Wind size={18} color={theme.colors.onPrimary} />}
+              title={
+                request.hasVibrated
+                  ? "Vibração registrada"
+                  : "Registrar minha vibração"
+              }
+              variant={request.hasVibrated ? "outline" : "primary"}
+              disabled={request.hasVibrated || isVibrating}
+              loading={isVibrating}
+              onPress={() => onQuickVibrate(request)}
+              style={request.hasVibrated ? styles.completedActionBtn : undefined}
+              textStyle={
+                request.hasVibrated ? styles.completedActionBtnText : undefined
+              }
+              icon={
+                request.hasVibrated ? (
+                  <Check size={18} color={theme.colors.textSecondary} />
+                ) : (
+                  <Sparkles size={18} color={theme.colors.onPrimary} />
+                )
+              }
               fullWidth
             />
 
             <Button
-              title={
-                request.hasVibrated
-                  ? "Vibração registrada"
-                  : "Enviar apenas vibração rápida"
-              }
+              title="Escolher uma prece para orar"
               variant="outline"
-              disabled={request.hasVibrated || isVibrating}
-              loading={isVibrating}
-              onPress={() => onQuickVibrate(request)}
-              icon={
-                request.hasVibrated ? (
-                  <Check size={16} color={theme.colors.primary} />
-                ) : (
-                  <Sparkles size={16} color={theme.colors.primary} />
-                )
-              }
+              onPress={() => onChoosePrayer(request)}
+              icon={<BookOpen size={18} color={theme.colors.text} />}
               fullWidth
             />
 

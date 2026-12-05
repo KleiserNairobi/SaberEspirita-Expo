@@ -31,6 +31,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { PrayStackParamList } from "@/routers/types";
 import {
   FeedSortOption,
+  mapRequestCategoryToPrayerMoment,
   PRAYER_CATEGORY_META,
   PrayerRequestCategory,
   PrayerRequestItem,
@@ -59,6 +60,7 @@ export function CommunityTab() {
 
   const [category, setCategory] = useState<PrayerRequestCategory | "ALL">("ALL");
   const [sort, setSort] = useState<FeedSortOption>("aguardando");
+  const [isManualRefreshing, setIsManualRefreshing] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<PrayerRequestItem | null>(null);
   const [menuRequest, setMenuRequest] = useState<PrayerRequestItem | null>(null);
   const [reportTarget, setReportTarget] = useState<PrayerRequestItem | null>(null);
@@ -79,12 +81,20 @@ export function CommunityTab() {
   const {
     data,
     isLoading,
-    isRefetching,
     refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
   } = usePrayerChainFeed(category, sort);
+
+  async function handleRefresh() {
+    setIsManualRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setIsManualRefreshing(false);
+    }
+  }
 
   const vibrateMutation = useVibratePrayerRequest();
   const supportMutation = useSendSupportReaction();
@@ -126,16 +136,6 @@ export function CommunityTab() {
     try {
       const updated = await vibrateMutation.mutateAsync(item.id);
       setSelectedRequest(updated);
-      vibrateSheetRef.current?.dismiss();
-      showMessage({
-        type: "success",
-        title: "Vibração registrada",
-        message: "Sua prece foi somada ao Mural.",
-        primaryButton: {
-          label: "Amém",
-          onPress: () => messageSheetRef.current?.dismiss(),
-        },
-      });
     } catch (error: any) {
       const msg =
         error?.response?.data?.message || "Não foi possível registrar a vibração agora.";
@@ -188,9 +188,10 @@ export function CommunityTab() {
     }
   }
 
-  function handleEnterPrayerPrep(item: PrayerRequestItem) {
+  function handleChoosePrayer(item: PrayerRequestItem) {
     vibrateSheetRef.current?.dismiss();
-    navigation.navigate("PrayerPrep", {
+    navigation.navigate("AllPrayers", {
+      initialCategory: mapRequestCategoryToPrayerMoment(item.category),
       vibrationTarget: {
         name: item.authorDisplayName,
         context: item.content,
@@ -343,33 +344,33 @@ export function CommunityTab() {
 
   return (
     <View style={{ flex: 1 }}>
-      {isLoading && !items.length ? (
-        <View style={styles.emptyContainer}>
-          <ActivityIndicator size="large" color={theme.colors.primary} />
-        </View>
-      ) : (
-        <FlatList
-          data={items}
-          keyExtractor={(item) => item.id}
-          ListHeaderComponent={listHeader}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-          refreshing={isRefetching}
-          onRefresh={refetch}
-          onEndReached={() => {
-            if (hasNextPage && !isFetchingNextPage) {
-              fetchNextPage();
-            }
-          }}
-          onEndReachedThreshold={0.4}
-          renderItem={({ item }) => (
-            <PrayerRequestCard
-              item={item}
-              onPressVibrate={handleOpenVibrate}
-              onPressMore={handleOpenMore}
-            />
-          )}
-          ListEmptyComponent={
+      <FlatList
+        data={items}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={listHeader}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        refreshing={isManualRefreshing}
+        onRefresh={handleRefresh}
+        onEndReached={() => {
+          if (hasNextPage && !isFetchingNextPage) {
+            fetchNextPage();
+          }
+        }}
+        onEndReachedThreshold={0.4}
+        renderItem={({ item }) => (
+          <PrayerRequestCard
+            item={item}
+            onPressVibrate={handleOpenVibrate}
+            onPressMore={handleOpenMore}
+          />
+        )}
+        ListEmptyComponent={
+          isLoading ? (
+            <View style={styles.emptyContainer}>
+              <ActivityIndicator size="large" color={theme.colors.primary} />
+            </View>
+          ) : (
             <View style={styles.emptyContainer}>
               <Sparkles size={32} color={theme.colors.primary} />
               <Text style={styles.emptyTitle}>Nenhum pedido nesta categoria</Text>
@@ -377,25 +378,25 @@ export function CommunityTab() {
                 Seja o primeiro a compartilhar uma intenção ou selecione outra categoria acima.
               </Text>
             </View>
-          }
-          ListFooterComponent={
-            isFetchingNextPage ? (
-              <ActivityIndicator
-                size="small"
-                color={theme.colors.primary}
-                style={{ marginVertical: theme.spacing.md }}
-              />
-            ) : null
-          }
-        />
-      )}
+          )
+        }
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <ActivityIndicator
+              size="small"
+              color={theme.colors.primary}
+              style={{ marginVertical: theme.spacing.md }}
+            />
+          ) : null
+        }
+      />
 
       <VibrateActionBottomSheet
         ref={vibrateSheetRef}
         request={selectedRequest}
         isVibrating={vibrateMutation.isPending}
         isSendingSupport={supportMutation.isPending}
-        onEnterPrayerPrep={handleEnterPrayerPrep}
+        onChoosePrayer={handleChoosePrayer}
         onQuickVibrate={handleQuickVibrate}
         onSendSupport={handleSendSupport}
       />

@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { BookHeart, Check, Plus, Sparkles, Trash2, Wind } from "lucide-react-native";
+import { BookHeart, BookOpen, Check, Plus, Sparkles, Trash2 } from "lucide-react-native";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
@@ -16,7 +16,10 @@ import { BottomSheetMessage } from "@/components/BottomSheetMessage";
 import { BottomSheetMessageConfig } from "@/components/BottomSheetMessage/types";
 import { Button } from "@/components/Button";
 import { useAppTheme } from "@/hooks/useAppTheme";
-import { useVibrationNotebookStore } from "@/stores/vibrationNotebookStore";
+import {
+  getTodayIsoDate,
+  useVibrationNotebookStore,
+} from "@/stores/vibrationNotebookStore";
 import { PrayStackParamList } from "@/routers/types";
 import { createStyles } from "../styles";
 
@@ -33,8 +36,15 @@ export function NotebookTab() {
   const styles = createStyles(theme);
   const navigation = useNavigation<NativeStackNavigationProp<PrayStackParamList>>();
 
-  const { items, syncFromServer, addPerson, removePerson, vibratePerson } =
-    useVibrationNotebookStore();
+  const {
+    items,
+    lastPrayedDate,
+    syncFromServer,
+    addPerson,
+    removePerson,
+    vibratePerson,
+    vibrateAllToday,
+  } = useVibrationNotebookStore();
 
   const [personName, setPersonName] = useState("");
   const [reason, setReason] = useState("");
@@ -55,6 +65,13 @@ export function NotebookTab() {
 
   const activeItems = items.filter((i) => i.isActive !== false);
   const vibratedTodayCount = activeItems.filter((i) => i.vibratedToday).length;
+  const allVibratedToday =
+    activeItems.length > 0 && vibratedTodayCount === activeItems.length;
+  const todayIso = getTodayIsoDate();
+  const prayedToday =
+    activeItems.length > 0 && lastPrayedDate === todayIso;
+  const isVibrateAllDisabled = activeItems.length === 0 || allVibratedToday;
+  const isPrayDisabled = activeItems.length === 0 || prayedToday;
 
   async function handleAddPerson() {
     if (!personName.trim()) {
@@ -79,29 +96,24 @@ export function NotebookTab() {
     }
   }
 
-  function handleVibrateAll() {
-    if (activeItems.length === 0) {
-      showMessage({
-        type: "info",
-        title: "Caderno vazio",
-        message: "Adicione pelo menos uma pessoa antes de iniciar.",
-        primaryButton: {
-          label: "Entendi",
-          onPress: () => messageSheetRef.current?.dismiss(),
-        },
-      });
-      return;
-    }
+  async function handleVibrateAll() {
+    if (activeItems.length === 0 || allVibratedToday) return;
+    await vibrateAllToday(activeItems.map((i) => i.id));
+  }
+
+  function handleChoosePrayerForNotebook() {
+    if (activeItems.length === 0 || prayedToday) return;
     const previewNames = activeItems
       .slice(0, 3)
       .map((i) => i.personName)
       .join(", ");
     const remaining = activeItems.length > 3 ? ` e mais ${activeItems.length - 3}` : "";
 
-    navigation.navigate("PrayerPrep", {
+    navigation.navigate("AllPrayers", {
+      initialCategory: "POR-ALGUEM",
       vibrationTarget: {
         name: `${previewNames}${remaining}`,
-        context: "Vibração coletiva pelo seu Caderno Privado de Preces",
+        context: "Em intenção das pessoas do seu Caderno Privado",
         notebookIds: activeItems.map((i) => i.id),
       },
     });
@@ -142,10 +154,63 @@ export function NotebookTab() {
             Anotações visíveis apenas para você. Inclua entes queridos, desencarnados ou desafios.
           </Text>
           <Button
-            title="Vibrar por todos agora"
+            title={
+              allVibratedToday
+                ? "Vibrações de hoje registradas"
+                : "Vibrar por todos"
+            }
+            variant={isVibrateAllDisabled ? "outline" : "primary"}
             onPress={handleVibrateAll}
-            disabled={activeItems.length === 0}
-            icon={<Wind size={16} color={theme.colors.onPrimary} />}
+            disabled={isVibrateAllDisabled}
+            style={isVibrateAllDisabled ? styles.completedActionBtn : undefined}
+            textStyle={
+              isVibrateAllDisabled ? styles.completedActionBtnText : undefined
+            }
+            icon={
+              allVibratedToday ? (
+                <Check size={16} color={theme.colors.textSecondary} />
+              ) : (
+                <Sparkles
+                  size={16}
+                  color={
+                    isVibrateAllDisabled
+                      ? theme.colors.textSecondary
+                      : theme.colors.onPrimary
+                  }
+                />
+              )
+            }
+            fullWidth
+          />
+          <Button
+            title={
+              prayedToday
+                ? "Prece de hoje realizada"
+                : "Escolher uma prece para orar"
+            }
+            variant="outline"
+            onPress={handleChoosePrayerForNotebook}
+            disabled={isPrayDisabled}
+            style={
+              isPrayDisabled
+                ? styles.completedActionBtn
+                : styles.notebookSecondaryBtn
+            }
+            textStyle={isPrayDisabled ? styles.completedActionBtnText : undefined}
+            icon={
+              prayedToday ? (
+                <Check size={16} color={theme.colors.textSecondary} />
+              ) : (
+                <BookOpen
+                  size={16}
+                  color={
+                    isPrayDisabled
+                      ? theme.colors.textSecondary
+                      : theme.colors.text
+                  }
+                />
+              )
+            }
             fullWidth
           />
         </View>
@@ -156,7 +221,7 @@ export function NotebookTab() {
         <TextInput
           style={styles.textInput}
           placeholder="Nome ou iniciais (ex.: Tia Maria)"
-          placeholderTextColor={theme.colors.muted}
+          placeholderTextColor={theme.colors.textSecondary}
           maxLength={80}
           value={personName}
           onChangeText={setPersonName}
@@ -164,7 +229,7 @@ export function NotebookTab() {
         <TextInput
           style={styles.textInput}
           placeholder="Motivo ou intenção (opcional)"
-          placeholderTextColor={theme.colors.muted}
+          placeholderTextColor={theme.colors.textSecondary}
           maxLength={120}
           value={reason}
           onChangeText={setReason}
@@ -210,8 +275,8 @@ export function NotebookTab() {
             <View style={styles.notebookActions}>
               <TouchableOpacity
                 style={[
-                  styles.vibrateButton,
-                  item.vibratedToday && styles.vibrateButtonDone,
+                  styles.notebookActionChip,
+                  item.vibratedToday && styles.notebookActionChipDone,
                 ]}
                 onPress={() => vibratePerson(item.id)}
                 activeOpacity={0.75}
@@ -219,40 +284,23 @@ export function NotebookTab() {
                 {item.vibratedToday ? (
                   <>
                     <Check size={13} color={theme.colors.success} />
-                    <Text style={styles.vibrateButtonTextDone}>Hoje</Text>
+                    <Text style={styles.notebookActionChipTextDone}>Hoje</Text>
                   </>
                 ) : (
                   <>
-                    <Sparkles size={13} color={theme.colors.onPrimary} />
-                    <Text style={styles.vibrateButtonText}>Vibrar</Text>
+                    <Sparkles size={13} color={theme.colors.textSecondary} />
+                    <Text style={styles.notebookActionChipText}>Vibrar</Text>
                   </>
                 )}
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.moreButton}
-                onPress={() =>
-                  navigation.navigate("PrayerPrep", {
-                    vibrationTarget: {
-                      name: item.personName,
-                      context: item.reason || "Intenção do seu Caderno Privado",
-                      notebookIds: [item.id],
-                    },
-                  })
-                }
-                activeOpacity={0.7}
-                accessibilityLabel="Preparar prece"
-              >
-                <Wind size={16} color={theme.colors.primary} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.moreButton}
+                style={styles.notebookActionIconChip}
                 onPress={() => confirmRemove(item.id, item.personName)}
                 activeOpacity={0.7}
                 accessibilityLabel="Remover do caderno"
               >
-                <Trash2 size={16} color={theme.colors.textSecondary} />
+                <Trash2 size={15} color={theme.colors.textSecondary} />
               </TouchableOpacity>
             </View>
           </View>

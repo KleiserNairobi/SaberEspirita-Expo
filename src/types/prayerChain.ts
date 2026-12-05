@@ -92,9 +92,28 @@ export interface CreateNotebookItemPayload {
 export interface VibrationTargetParams {
   name: string;
   context?: string;
-  category?: PrayerRequestCategory;
+  category?: PrayerRequestCategory | string;
   requestId?: string;
   notebookIds?: string[];
+}
+
+export function mapRequestCategoryToPrayerMoment(
+  category?: PrayerRequestCategory | string
+): string {
+  switch (category) {
+    case "SAUDE":
+      return "POR-CURA";
+    case "PAZ":
+      return "POR-PAZ";
+    case "ANIMO":
+      return "POR-ANIMO";
+    case "GRATIDAO":
+      return "POR-GRATIDAO";
+    case "FAMILIA":
+    case "LUTO":
+    default:
+      return "POR-ALGUEM";
+  }
 }
 
 export const PRAYER_CATEGORY_META: Record<

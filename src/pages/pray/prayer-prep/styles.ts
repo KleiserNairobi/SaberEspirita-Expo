@@ -160,21 +160,4 @@ export const createStyles = (theme: ITheme) =>
       ...theme.text("sm", "regular", theme.colors.textSecondary),
       lineHeight: 20,
     },
-    vibrationFooterStack: {
-      gap: theme.spacing.sm,
-    },
-    secondaryGuidedButton: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      paddingVertical: theme.spacing.md,
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      borderColor: theme.colors.primary,
-      backgroundColor: `${theme.colors.primary}10`,
-      gap: theme.spacing.sm,
-    },
-    secondaryGuidedButtonText: {
-      ...theme.text("md", "semibold", theme.colors.primary),
-    },
   });

@@ -122,5 +122,21 @@ export function createStyles(theme: ITheme) {
     itemWrapper: {
       paddingHorizontal: theme.spacing.lg,
     },
+    intentionBanner: {
+      marginHorizontal: theme.spacing.lg,
+      marginBottom: theme.spacing.sm,
+      padding: theme.spacing.md,
+      borderRadius: theme.radius.md,
+      backgroundColor: `${theme.colors.primary}12`,
+      borderWidth: 1,
+      borderColor: `${theme.colors.primary}40`,
+      gap: 2,
+    },
+    intentionLabel: {
+      ...theme.text("xs", "semibold", theme.colors.primary),
+    },
+    intentionName: {
+      ...theme.text("md", "semibold", theme.colors.text),
+    },
   });
 }

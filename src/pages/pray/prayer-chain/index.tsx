@@ -76,7 +76,7 @@ export function PrayerChainScreen() {
           onPress={handlePressCreate}
           activeOpacity={0.8}
         >
-          <Plus size={14} color={theme.colors.onPrimary} />
+          <Plus size={14} color={theme.colors.primary} />
           <Text style={styles.newButtonText}>Pedir</Text>
         </TouchableOpacity>
       </View>

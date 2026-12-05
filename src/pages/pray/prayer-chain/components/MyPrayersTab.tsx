@@ -13,11 +13,13 @@ import {
   Heart,
   RefreshCw,
   ShieldAlert,
+  Sparkles,
   Trash2,
 } from "lucide-react-native";
 
 import { BottomSheetMessage } from "@/components/BottomSheetMessage";
 import { BottomSheetMessageConfig } from "@/components/BottomSheetMessage/types";
+import { StatCard } from "@/components/StatCard";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import {
   useDeletePrayerRequest,
@@ -139,14 +141,16 @@ export function MyPrayersTab() {
   const header = (
     <View style={{ gap: theme.spacing.md }}>
       <View style={styles.statsGrid}>
-        <View style={styles.statCard}>
-          <Text style={styles.statNumber}>{summary?.vibrationsReceived ?? 0}</Text>
-          <Text style={styles.statLabel}>Vibrações Recebidas</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statNumber}>{summary?.vibrationsOffered ?? 0}</Text>
-          <Text style={styles.statLabel}>Vibrações Oferecidas</Text>
-        </View>
+        <StatCard
+          icon={Flame}
+          label="Vibrações Recebidas"
+          value={summary?.vibrationsReceived ?? 0}
+        />
+        <StatCard
+          icon={Sparkles}
+          label="Vibrações Oferecidas"
+          value={summary?.vibrationsOffered ?? 0}
+        />
       </View>
 
       <Text style={styles.sectionTitle}>Meus Pedidos</Text>

@@ -108,8 +108,8 @@ export function PrayerRequestCard({
               <View key={key} style={styles.supportChip}>
                 <SupportReactionIcon
                   type={key}
-                  size={12}
-                  color={theme.colors.primary}
+                  size={14}
+                  color={theme.colors.icon}
                 />
                 <Text style={styles.supportChipText}>
                   {opt ? opt.label : key} • {count}

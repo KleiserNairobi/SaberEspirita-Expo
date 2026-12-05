@@ -70,6 +70,7 @@ export function AllPrayersScreen() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const initialCategory = route.params?.initialCategory || "ALL";
+  const vibrationTarget = route.params?.vibrationTarget;
   const [filterType, setFilterType] = useState<string>(initialCategory);
 
   // Desliga o áudio imediatamente se este catálogo receber foco na tela (kill-switch auditivo)
@@ -195,7 +196,7 @@ export function AllPrayersScreen() {
   }, [allPrayers, filterType, searchQuery, isFavorite]);
 
   function handlePrayerPress(prayerId: string) {
-    navigation.navigate("PrayerPrep", { id: prayerId });
+    navigation.navigate("PrayerPrep", { id: prayerId, vibrationTarget });
   }
 
   function renderLoading() {
@@ -246,6 +247,15 @@ export function AllPrayersScreen() {
                   <Text style={styles.subtitle}>Orações para todos os momentos</Text>
                 </View>
               </View>
+
+              {vibrationTarget ? (
+                <View style={styles.intentionBanner}>
+                  <Text style={styles.intentionLabel}>
+                    Escolhendo prece em intenção de
+                  </Text>
+                  <Text style={styles.intentionName}>{vibrationTarget.name}</Text>
+                </View>
+              ) : null}
 
               {/* Carrossel de Categorias */}
               <ScrollView

@@ -123,7 +123,7 @@ export const ReportRequestBottomSheet = forwardRef<
             { backgroundColor: theme.colors.card },
           ]}
           placeholder="Observações adicionais (opcional)"
-          placeholderTextColor={theme.colors.muted}
+          placeholderTextColor={theme.colors.textSecondary}
           multiline
           maxLength={300}
           value={details}
