@@ -115,10 +115,13 @@ export const prayerChainApiService = {
     return response.data;
   },
 
-  async vibrateNotebookBatch(ids?: string[]): Promise<VibrationNotebookItem[]> {
+  async vibrateNotebookBatch(
+    ids?: string[],
+    markPrayed = false
+  ): Promise<VibrationNotebookItem[]> {
     const response = await apiClient.post<VibrationNotebookItem[]>(
       "/prayer-chain/notebook/vibrate-all",
-      { ids: ids ?? [] }
+      { ids: ids ?? [], markPrayed }
     );
     return response.data || [];
   },

@@ -1,11 +1,7 @@
 import React, { useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+
+import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from "react-native";
+
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import {
   CheckCircle2,
@@ -20,15 +16,16 @@ import {
 import { BottomSheetMessage } from "@/components/BottomSheetMessage";
 import { BottomSheetMessageConfig } from "@/components/BottomSheetMessage/types";
 import { StatCard } from "@/components/StatCard";
-import { useAppTheme } from "@/hooks/useAppTheme";
 import {
   useDeletePrayerRequest,
   usePrayerChainSummary,
   useRenewPrayerRequest,
   useSendGratitude,
 } from "@/hooks/queries/usePrayerChain";
+import { useAppTheme } from "@/hooks/useAppTheme";
 import { useAuthStore } from "@/stores/authStore";
 import { PRAYER_CATEGORY_META, PrayerRequestItem } from "@/types/prayerChain";
+
 import { createStyles } from "../styles";
 
 export function MyPrayersTab() {
@@ -42,7 +39,9 @@ export function MyPrayersTab() {
   const deleteMutation = useDeletePrayerRequest();
 
   const messageSheetRef = useRef<BottomSheetModal>(null);
-  const [messageConfig, setMessageConfig] = useState<BottomSheetMessageConfig | null>(null);
+  const [messageConfig, setMessageConfig] = useState<BottomSheetMessageConfig | null>(
+    null
+  );
 
   function showMessage(config: BottomSheetMessageConfig) {
     setMessageConfig(config);
@@ -55,7 +54,8 @@ export function MyPrayersTab() {
         <Heart size={32} color={theme.colors.primary} />
         <Text style={styles.emptyTitle}>Acompanhe seus pedidos</Text>
         <Text style={styles.emptySubtitle}>
-          Entre na sua conta na aba Conta para publicar pedidos, acompanhar quantos irmãos vibraram e enviar gratidão.
+          Entre na sua conta na aba Conta para publicar pedidos, acompanhar quantos irmãos
+          vibraram e enviar gratidão.
         </Text>
       </View>
     );
@@ -100,7 +100,8 @@ export function MyPrayersTab() {
       showMessage({
         type: "success",
         title: "Gratidão enviada",
-        message: "Os irmãos que vibraram por este pedido foram notificados com seu agradecimento.",
+        message:
+          "Os irmãos que vibraram por este pedido foram notificados com seu agradecimento.",
         primaryButton: {
           label: "Amém",
           onPress: () => messageSheetRef.current?.dismiss(),
@@ -179,7 +180,14 @@ export function MyPrayersTab() {
           return (
             <View style={styles.requestCard}>
               <View style={styles.requestHeader}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: theme.spacing.xs, flexWrap: "wrap" }}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: theme.spacing.xs,
+                    flexWrap: "wrap",
+                  }}
+                >
                   <View
                     style={[
                       styles.categoryBadge,
@@ -191,22 +199,6 @@ export function MyPrayersTab() {
                     </Text>
                   </View>
 
-                  {item.isAnonymous && (
-                    <View
-                      style={[
-                        styles.categoryBadge,
-                        {
-                          backgroundColor: `${theme.colors.reflection}15`,
-                          borderColor: `${theme.colors.reflection}40`,
-                        },
-                      ]}
-                    >
-                      <Text style={[styles.categoryBadgeText, { color: theme.colors.reflection }]}>
-                        Anônimo
-                      </Text>
-                    </View>
-                  )}
-
                   {isModerated && (
                     <View
                       style={[
@@ -217,7 +209,9 @@ export function MyPrayersTab() {
                         },
                       ]}
                     >
-                      <Text style={[styles.categoryBadgeText, { color: theme.colors.error }]}>
+                      <Text
+                        style={[styles.categoryBadgeText, { color: theme.colors.error }]}
+                      >
                         Oculto por moderação
                       </Text>
                     </View>
@@ -233,7 +227,12 @@ export function MyPrayersTab() {
                         },
                       ]}
                     >
-                      <Text style={[styles.categoryBadgeText, { color: theme.colors.textSecondary }]}>
+                      <Text
+                        style={[
+                          styles.categoryBadgeText,
+                          { color: theme.colors.textSecondary },
+                        ]}
+                      >
                         Expirado
                       </Text>
                     </View>
@@ -242,7 +241,9 @@ export function MyPrayersTab() {
 
                 <View style={styles.intercessionCountRow}>
                   <Flame size={14} color={theme.colors.warning} />
-                  <Text style={styles.intercessionCountText}>{item.intercessionsCount}</Text>
+                  <Text style={styles.intercessionCountText}>
+                    {item.intercessionsCount}
+                  </Text>
                 </View>
               </View>
 
@@ -267,33 +268,33 @@ export function MyPrayersTab() {
               <View style={styles.myActionsRow}>
                 {item.canRenew && (
                   <TouchableOpacity
-                    style={styles.inlineOutlineBtn}
+                    style={styles.notebookActionChip}
                     onPress={() => handleRenew(item)}
                     activeOpacity={0.75}
                   >
-                    <RefreshCw size={13} color={theme.colors.primary} />
-                    <Text style={styles.inlineOutlineBtnText}>Renovar +7d</Text>
+                    <RefreshCw size={13} color={theme.colors.textSecondary} />
+                    <Text style={styles.notebookActionChipText}>Renovar +7d</Text>
                   </TouchableOpacity>
                 )}
 
                 {!item.gratitudeSentAt && !isModerated && (
                   <TouchableOpacity
-                    style={styles.inlineOutlineBtn}
+                    style={styles.notebookActionChip}
                     onPress={() => handleGratitude(item)}
                     activeOpacity={0.75}
                   >
-                    <CheckCircle2 size={13} color={theme.colors.primary} />
-                    <Text style={styles.inlineOutlineBtnText}>Enviar Gratidão</Text>
+                    <CheckCircle2 size={13} color={theme.colors.textSecondary} />
+                    <Text style={styles.notebookActionChipText}>Enviar Gratidão</Text>
                   </TouchableOpacity>
                 )}
 
                 <TouchableOpacity
-                  style={styles.inlineDangerBtn}
+                  style={styles.notebookActionIconChip}
                   onPress={() => handleDelete(item)}
                   activeOpacity={0.75}
+                  accessibilityLabel="Excluir pedido"
                 >
-                  <Trash2 size={13} color={theme.colors.error} />
-                  <Text style={styles.inlineDangerBtnText}>Excluir</Text>
+                  <Trash2 size={14} color={theme.colors.textSecondary} />
                 </TouchableOpacity>
               </View>
             </View>

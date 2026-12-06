@@ -23,6 +23,7 @@ import {
   ArrowLeft,
   BookOpen,
   ChevronDown,
+  EyeOff,
   Feather,
   HandHeart,
   Heart,
@@ -226,7 +227,7 @@ export function CreatePrayerRequestScreen() {
           <ArrowLeft size={20} color={theme.colors.primary} />
         </TouchableOpacity>
         <View style={styles.headerTitleWrap}>
-          <Text style={styles.headerTitle}>Novo Pedido de Oração</Text>
+          <Text style={styles.headerTitle}>Novo Pedido de Prece</Text>
           <Text style={styles.headerSubtitle}>Compartilhe com serenidade e fé</Text>
         </View>
       </View>
@@ -311,21 +312,30 @@ export function CreatePrayerRequestScreen() {
           </View>
 
           <View style={styles.switchRow}>
-            <View style={styles.switchTextWrap}>
-              <Text style={styles.sectionTitle}>Pedir anonimamente</Text>
-              <Text style={styles.requestMeta}>
-                Seu nome e iniciais não serão exibidos no mural público.
-              </Text>
+            <View style={styles.switchLeft}>
+              <View style={styles.switchIconCircle}>
+                <EyeOff size={18} color={theme.colors.primary} />
+              </View>
+              <View style={styles.switchTextWrap}>
+                <Text style={styles.switchTitle}>Pedir anonimamente</Text>
+                <Text style={styles.switchDescription}>
+                  Seu nome e iniciais não serão exibidos no mural público.
+                </Text>
+              </View>
             </View>
-            <Switch
-              value={isAnonymous}
-              onValueChange={setIsAnonymous}
-              trackColor={{
-                false: theme.colors.border,
-                true: `${theme.colors.primary}80`,
-              }}
-              thumbColor={isAnonymous ? theme.colors.primary : theme.colors.card}
-            />
+            <View style={styles.switchControlWrap}>
+              <Switch
+                value={isAnonymous}
+                onValueChange={setIsAnonymous}
+                trackColor={{
+                  false: theme.colors.muted,
+                  true: theme.colors.primary,
+                }}
+                thumbColor={theme.colors.onSecondary}
+                ios_backgroundColor={theme.colors.muted}
+                style={{ margin: 0 }}
+              />
+            </View>
           </View>
 
           <Button

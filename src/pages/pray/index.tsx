@@ -103,40 +103,41 @@ export default function PrayScreen() {
       >
         {/* Header com Atalhos */}
         <View style={[styles.header, isTablet && styles.tabletHeader]}>
-          <View style={styles.headerTextContainer}>
+          <View style={styles.headerTopRow}>
             <Text style={styles.greeting}>Ore</Text>
-            <Text style={styles.subtitle}>Você e Deus: em sintonia para o bem.</Text>
+
+            <View style={styles.headerActions}>
+              <TouchableOpacity
+                style={styles.headerAction}
+                onPress={() =>
+                  navigation.navigate("AllPrayers", { initialCategory: "FAVORITES" })
+                }
+                activeOpacity={0.7}
+              >
+                <Heart size={20} color={theme.colors.primary} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.headerAction}
+                onPress={() => navigation.navigate("AllPrayers", {})}
+                activeOpacity={0.7}
+              >
+                <BookOpen size={20} color={theme.colors.primary} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.headerAction}
+                onPress={() => navigation.navigate("Notifications")}
+                activeOpacity={0.8}
+                accessibilityLabel="Abrir Notificações"
+              >
+                <Bell size={20} color={theme.colors.primary} />
+                {hasUnreadNotifications && <View style={styles.notificationDot} />}
+              </TouchableOpacity>
+            </View>
           </View>
 
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              style={styles.headerAction}
-              onPress={() =>
-                navigation.navigate("AllPrayers", { initialCategory: "FAVORITES" })
-              }
-              activeOpacity={0.7}
-            >
-              <Heart size={20} color={theme.colors.primary} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.headerAction}
-              onPress={() => navigation.navigate("AllPrayers", {})}
-              activeOpacity={0.7}
-            >
-              <BookOpen size={20} color={theme.colors.primary} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.headerAction}
-              onPress={() => navigation.navigate("Notifications")}
-              activeOpacity={0.8}
-              accessibilityLabel="Abrir Notificações"
-            >
-              <Bell size={20} color={theme.colors.primary} />
-              {hasUnreadNotifications && <View style={styles.notificationDot} />}
-            </TouchableOpacity>
-          </View>
+          <Text style={styles.subtitle}>Você e Deus: em sintonia para o bem.</Text>
         </View>
 
         {/* Conteúdo Adaptativo: Duas colunas em Tablet, Coluna Única em Smartphone */}

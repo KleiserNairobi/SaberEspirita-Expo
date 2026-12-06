@@ -12,14 +12,14 @@ export const createStyles = (theme: ITheme) =>
       paddingBottom: 150,
     },
     header: {
+      paddingHorizontal: 20,
+      paddingVertical: theme.spacing.md,
+    },
+    headerTopRow: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-    },
-    headerTextContainer: {
-      flex: 1,
+      gap: theme.spacing.md,
     },
     headerActions: {
       flexDirection: "row",
@@ -37,7 +37,6 @@ export const createStyles = (theme: ITheme) =>
     },
     greeting: {
       ...theme.text("xxxl", "semibold"),
-      lineHeight: 36,
     },
     subtitle: {
       ...theme.text("md", "regular", theme.colors.textSecondary),

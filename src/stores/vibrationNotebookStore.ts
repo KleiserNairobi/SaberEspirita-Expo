@@ -27,6 +27,7 @@ function withDailyStatus(item: VibrationNotebookItem, today: string): VibrationN
   return {
     ...item,
     vibratedToday: item.lastVibratedDate === today || item.vibratedToday,
+    prayedToday: item.lastPrayedDate === today || Boolean(item.prayedToday),
   };
 }
 
@@ -38,7 +39,7 @@ interface VibrationNotebookState {
   addPerson: (personName: string, reason?: string) => Promise<void>;
   removePerson: (id: string) => Promise<void>;
   vibratePerson: (id: string) => Promise<void>;
-  vibrateAllToday: (ids?: string[]) => Promise<void>;
+  vibrateAllToday: (ids?: string[], markPrayed?: boolean) => Promise<void>;
   markNotebookPrayedToday: () => void;
 }
 
@@ -56,12 +57,20 @@ export const useVibrationNotebookStore = create<VibrationNotebookState>()(
         try {
           const remote = await prayerChainApiService.getNotebook();
           const today = getTodayIsoDate();
-          set({
-            items: remote.map((item) => ({
-              ...item,
-              vibratedToday: item.lastVibratedDate === today,
-            })),
-          });
+          const normalized = remote.map((item) => ({
+            ...item,
+            vibratedToday: item.lastVibratedDate === today || Boolean(item.vibratedToday),
+            prayedToday: item.lastPrayedDate === today || Boolean(item.prayedToday),
+          }));
+          const serverPrayedToday = normalized.some((item) => item.prayedToday);
+          set((state) => ({
+            items: normalized,
+            lastPrayedDate: serverPrayedToday
+              ? today
+              : state.lastPrayedDate === today
+                ? today
+                : null,
+          }));
         } catch (error) {
           console.warn("[VibrationNotebook] Erro ao sincronizar com servidor:", error);
         } finally {
@@ -141,11 +150,12 @@ export const useVibrationNotebookStore = create<VibrationNotebookState>()(
         }
       },
 
-      vibrateAllToday: async (ids?: string[]) => {
+      vibrateAllToday: async (ids?: string[], markPrayed = false) => {
         const today = getTodayIsoDate();
         const targetSet = ids && ids.length > 0 ? new Set(ids) : null;
 
         set((state) => ({
+          lastPrayedDate: markPrayed ? today : state.lastPrayedDate,
           items: state.items.map((item) => {
             if (targetSet && !targetSet.has(item.id)) return item;
             const alreadyToday = item.lastVibratedDate === today;
@@ -153,6 +163,8 @@ export const useVibrationNotebookStore = create<VibrationNotebookState>()(
               ...item,
               lastVibratedDate: today,
               vibratedToday: true,
+              lastPrayedDate: markPrayed ? today : item.lastPrayedDate,
+              prayedToday: markPrayed ? true : item.prayedToday,
               totalVibrations: alreadyToday ? item.totalVibrations : item.totalVibrations + 1,
             };
           }),
@@ -165,7 +177,10 @@ export const useVibrationNotebookStore = create<VibrationNotebookState>()(
             .map((i) => i.id);
           if (remoteIds.length > 0) {
             try {
-              const updatedList = await prayerChainApiService.vibrateNotebookBatch(remoteIds);
+              const updatedList = await prayerChainApiService.vibrateNotebookBatch(
+                remoteIds,
+                markPrayed
+              );
               const byId = new Map(updatedList.map((u) => [u.id, u]));
               set((state) => ({
                 items: state.items.map((item) =>

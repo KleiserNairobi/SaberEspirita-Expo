@@ -190,12 +190,7 @@ export const ComingSoonSection = React.memo(function ComingSoonSection({
                     { transform: [{ scale: badgePulse }] },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.comingSoonText,
-                      isDraft && { color: theme.colors.background },
-                    ]}
-                  >
+                  <Text style={styles.comingSoonText}>
                     {isDraft ? "Rascunho" : "Em breve"}
                   </Text>
                 </Animated.View>
@@ -232,9 +227,9 @@ export const ComingSoonSection = React.memo(function ComingSoonSection({
 
                   <View style={styles.ctaRow}>
                     <Text style={styles.ctaText}>
-                      {isDraft ? "Abrir curso" : "Conhecer detalhes"}
+                      {isDraft ? "Abrir série" : "Conhecer detalhes"}
                     </Text>
-                    <ChevronRight size={14} color={theme.colors.onPrimary} />
+                    <ChevronRight size={14} color={theme.colors.onSecondary} />
                   </View>
                 </View>
               </LinearGradient>

@@ -142,18 +142,18 @@ export function PrayerRequestCard({
           <TouchableOpacity
             style={[styles.vibrateButton, styles.vibrateButtonDone]}
             onPress={() => onPressVibrate(item)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <Check size={14} color={theme.colors.success} />
+            <Check size={13} color={theme.colors.success} />
             <Text style={styles.vibrateButtonTextDone}>Você vibrou</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
             style={styles.vibrateButton}
             onPress={() => onPressVibrate(item)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
           >
-            <Sparkles size={14} color={theme.colors.onPrimary} />
+            <Sparkles size={13} color={theme.colors.textSecondary} />
             <Text style={styles.vibrateButtonText}>Vibrar</Text>
           </TouchableOpacity>
         )}

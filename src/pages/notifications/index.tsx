@@ -53,14 +53,34 @@ function formatWhen(dateInput: Date | string | null | undefined): string {
   });
 }
 
+function sanitizeNotificationText(text?: string | null): string {
+  if (!text) return "";
+  return text
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 function getTitle(item: NotificationItem): string {
-  if (item.type === "admin_broadcast") return item.title || "Aviso do sistema";
+  if (item.type === "admin_broadcast") {
+    return sanitizeNotificationText(item.title) || "Aviso do sistema";
+  }
   if (item.type === "forum_reaction_received") return "Nova reação";
-  if (item.type === "prayer_milestone_reached") return item.title || "Vibrações recebidas";
-  if (item.type === "prayer_support_received") return item.title || "Apoio fraterno";
-  if (item.type === "prayer_gratitude_received") return item.title || "Gratidão recebida";
-  if (item.type === "prayer_request_moderated") return item.title || "Aviso da moderação";
-  if (item.type === "prayer_request_reported") return item.title || "Denúncia no Mural";
+  if (item.type === "prayer_milestone_reached") {
+    return sanitizeNotificationText(item.title) || "Vibrações recebidas";
+  }
+  if (item.type === "prayer_support_received") {
+    return sanitizeNotificationText(item.title) || "Apoio fraterno";
+  }
+  if (item.type === "prayer_gratitude_received") {
+    return sanitizeNotificationText(item.title) || "Gratidão recebida";
+  }
+  if (item.type === "prayer_request_moderated") {
+    return sanitizeNotificationText(item.title) || "Aviso da moderação";
+  }
+  if (item.type === "prayer_request_reported") {
+    return sanitizeNotificationText(item.title) || "Denúncia no Mural";
+  }
   return "Novo comentário";
 }
 
@@ -85,7 +105,7 @@ function renderItemText(item: NotificationItem, styles: any) {
     item.type === "prayer_request_reported"
   ) {
     return (
-      <Text style={styles.rowSubtitle}>{item.body || ""}</Text>
+      <Text style={styles.rowSubtitle}>{sanitizeNotificationText(item.body)}</Text>
     );
   }
 

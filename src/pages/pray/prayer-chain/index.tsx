@@ -21,7 +21,7 @@ type TabKey = "comunidade" | "caderno" | "minhas";
 const TABS: Array<{ key: TabKey; label: string }> = [
   { key: "comunidade", label: "Comunidade" },
   { key: "caderno", label: "Meu Caderno" },
-  { key: "minhas", label: "Minhas Preces" },
+  { key: "minhas", label: "Meus Pedidos" },
 ];
 
 export function PrayerChainScreen() {

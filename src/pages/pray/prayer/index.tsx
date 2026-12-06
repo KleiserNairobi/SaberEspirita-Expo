@@ -152,7 +152,7 @@ export function PrayerScreen() {
     }
     if (vibrationTarget?.notebookIds?.length) {
       const notebookStore = useVibrationNotebookStore.getState();
-      notebookStore.vibrateAllToday(vibrationTarget.notebookIds);
+      notebookStore.vibrateAllToday(vibrationTarget.notebookIds, true);
       notebookStore.markNotebookPrayedToday();
     }
 

@@ -81,6 +81,8 @@ export interface VibrationNotebookItem {
   totalVibrations: number;
   lastVibratedDate?: string | null;
   vibratedToday: boolean;
+  lastPrayedDate?: string | null;
+  prayedToday?: boolean;
   createdAt: string;
 }
 

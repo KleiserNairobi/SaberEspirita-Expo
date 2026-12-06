@@ -80,8 +80,8 @@ export const VibrateActionBottomSheet = forwardRef<
             <Button
               title={
                 request.hasVibrated
-                  ? "Vibração registrada"
-                  : "Registrar minha vibração"
+                  ? "Vibração rápida registrada"
+                  : "Registrar vibração rápida"
               }
               variant={request.hasVibrated ? "outline" : "primary"}
               disabled={request.hasVibrated || isVibrating}
@@ -102,7 +102,7 @@ export const VibrateActionBottomSheet = forwardRef<
             />
 
             <Button
-              title="Escolher uma prece para orar"
+              title="Escolher prece do acervo"
               variant="outline"
               onPress={() => onChoosePrayer(request)}
               icon={<BookOpen size={18} color={theme.colors.text} />}

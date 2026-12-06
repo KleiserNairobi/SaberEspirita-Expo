@@ -156,8 +156,8 @@ export function NotebookTab() {
           <Button
             title={
               allVibratedToday
-                ? "Vibrações de hoje registradas"
-                : "Vibrar por todos"
+                ? "Vibração rápida registrada"
+                : "Vibrar por todos agora"
             }
             variant={isVibrateAllDisabled ? "outline" : "primary"}
             onPress={handleVibrateAll}
@@ -185,8 +185,8 @@ export function NotebookTab() {
           <Button
             title={
               prayedToday
-                ? "Prece de hoje realizada"
-                : "Escolher uma prece para orar"
+                ? "Prece do acervo realizada"
+                : "Escolher prece do acervo"
             }
             variant="outline"
             onPress={handleChoosePrayerForNotebook}

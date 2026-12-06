@@ -80,7 +80,7 @@ export const createStyles = (theme: ITheme) =>
     listContent: {
       paddingHorizontal: theme.spacing.md,
       paddingBottom: theme.spacing.xxl,
-      gap: theme.spacing.md,
+      gap: theme.spacing.sm,
     },
     quoteWrapper: {
       marginTop: theme.spacing.md,
@@ -285,29 +285,27 @@ export const createStyles = (theme: ITheme) =>
       alignItems: "center",
       justifyContent: "center",
       gap: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.sm,
-      minHeight: 38,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: theme.spacing.xs + 2,
+      minHeight: 32,
+      minWidth: 108,
       borderRadius: theme.radius.md,
-      backgroundColor: theme.colors.primary,
+      backgroundColor: `${theme.colors.muted}15`,
     },
     vibrateButtonDone: {
-      backgroundColor: "transparent",
-      borderWidth: 1,
-      borderColor: theme.colors.muted,
+      backgroundColor: `${theme.colors.success}15`,
     },
     vibrateButtonDisabled: {
-      backgroundColor: `${theme.colors.primary}15`,
-      borderWidth: 0,
+      backgroundColor: `${theme.colors.muted}15`,
     },
     vibrateButtonText: {
-      ...theme.text("xs", "semibold", theme.colors.onPrimary),
+      ...theme.text("xs", "medium", theme.colors.textSecondary),
     },
     vibrateButtonTextDone: {
-      ...theme.text("xs", "semibold", theme.colors.text),
+      ...theme.text("xs", "medium", theme.colors.success),
     },
     vibrateButtonTextDisabled: {
-      ...theme.text("xs", "semibold", theme.colors.primary),
+      ...theme.text("xs", "medium", theme.colors.textSecondary),
     },
     // Caderno Privado & Minhas Preces
     flatHighlightWrapper: {
@@ -343,6 +341,7 @@ export const createStyles = (theme: ITheme) =>
     },
     sectionTitle: {
       ...theme.text("md", "semibold", theme.colors.text),
+      marginTop: theme.spacing.sm,
     },
     sectionSubtext: {
       ...theme.text("sm", "regular", theme.colors.textSecondary),
@@ -432,45 +431,17 @@ export const createStyles = (theme: ITheme) =>
     statsGrid: {
       flexDirection: "row",
       gap: theme.spacing.md,
-      marginTop: theme.spacing.sm,
+      marginTop: theme.spacing.md,
     },
     myActionsRow: {
       flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "flex-end",
       flexWrap: "wrap",
       gap: theme.spacing.xs,
       paddingTop: theme.spacing.sm,
       borderTopWidth: 1,
       borderTopColor: theme.colors.border,
-    },
-    inlineOutlineBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.sm,
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      borderColor: theme.colors.muted,
-      backgroundColor: "transparent",
-    },
-    inlineOutlineBtnText: {
-      ...theme.text("xs", "semibold", theme.colors.text),
-    },
-    inlineDangerBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.sm,
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      borderColor: `${theme.colors.error}50`,
-      backgroundColor: `${theme.colors.error}10`,
-    },
-    inlineDangerBtnText: {
-      ...theme.text("xs", "semibold", theme.colors.error),
     },
     emptyContainer: {
       alignItems: "center",
@@ -777,18 +748,42 @@ export const createStyles = (theme: ITheme) =>
       lineHeight: 16,
     },
     switchRow: {
+      backgroundColor: `${theme.colors.primary}15`,
+      borderRadius: theme.radius.md,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.md,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       gap: theme.spacing.md,
-      backgroundColor: theme.colors.card,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      borderRadius: theme.radius.md,
-      padding: theme.spacing.md,
+    },
+    switchLeft: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: theme.spacing.md,
+      flex: 1,
+    },
+    switchIconCircle: {
+      width: 36,
+      height: 36,
+      borderRadius: theme.radius.full,
+      backgroundColor: `${theme.colors.primary}15`,
+      alignItems: "center",
+      justifyContent: "center",
     },
     switchTextWrap: {
       flex: 1,
-      gap: 2,
+    },
+    switchTitle: {
+      ...theme.text("sm", "medium", theme.colors.text),
+    },
+    switchDescription: {
+      ...theme.text("xs", "regular", theme.colors.textSecondary),
+      marginTop: 2,
+    },
+    switchControlWrap: {
+      height: 36,
+      justifyContent: "center",
+      alignItems: "center",
     },
   });

@@ -97,6 +97,6 @@ export const createStyles = (theme: ITheme) =>
       marginTop: 4,
     },
     ctaText: {
-      ...theme.text("xs", "medium", theme.colors.onPrimary),
+      ...theme.text("xs", "medium", theme.colors.onSecondary),
     },
   });
