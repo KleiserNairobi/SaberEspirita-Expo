@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   ActivityIndicator,
+  Dimensions,
   ScrollView,
   SectionList,
   Text,
@@ -72,6 +73,10 @@ export function AllPrayersScreen() {
   const initialCategory = route.params?.initialCategory || "ALL";
   const vibrationTarget = route.params?.vibrationTarget;
   const [filterType, setFilterType] = useState<string>(initialCategory);
+
+  const categoriesScrollRef = useRef<ScrollView>(null);
+  const viewportWidthRef = useRef(Dimensions.get("window").width);
+  const lastScrolledTypeRef = useRef<string | null>(null);
 
   // Desliga o áudio imediatamente se este catálogo receber foco na tela (kill-switch auditivo)
   useFocusEffect(
@@ -152,6 +157,27 @@ export function AllPrayersScreen() {
 
     return [...baseCats, ...momentCats];
   }, [categoryCounts, categoryHasNew]);
+
+  const scrollToCategory = useCallback(
+    (type: string, animated: boolean) => {
+      const idx = CATEGORIES.findIndex((c) => c.type === type);
+      if (idx < 0 || !categoriesScrollRef.current) return;
+      const cardWidth = 115;
+      const cardStep = cardWidth + theme.spacing.sm;
+      const cardCenterX = theme.spacing.lg + idx * cardStep + cardWidth / 2;
+      const targetX = Math.max(0, cardCenterX - viewportWidthRef.current / 2);
+      categoriesScrollRef.current.scrollTo({ x: targetX, animated });
+      lastScrolledTypeRef.current = type;
+    },
+    [CATEGORIES, theme.spacing.lg, theme.spacing.sm]
+  );
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      scrollToCategory(filterType, lastScrolledTypeRef.current !== null);
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [filterType, scrollToCategory]);
 
   const filteredPrayers = useMemo(() => {
     if (!allPrayers) return [];
@@ -259,10 +285,19 @@ export function AllPrayersScreen() {
 
               {/* Carrossel de Categorias */}
               <ScrollView
+                ref={categoriesScrollRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 style={styles.categoriesScroll}
                 contentContainerStyle={styles.categoriesContent}
+                onLayout={(e) => {
+                  viewportWidthRef.current = e.nativeEvent.layout.width;
+                }}
+                onContentSizeChange={() => {
+                  if (lastScrolledTypeRef.current !== filterType) {
+                    scrollToCategory(filterType, false);
+                  }
+                }}
               >
                 {CATEGORIES.map((cat) => {
                   const isSelected = filterType === cat.type;

@@ -1,11 +1,11 @@
-import React, { forwardRef, useMemo } from "react";
+import React, { forwardRef } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
-  BottomSheetScrollView,
+  BottomSheetView,
 } from "@gorhom/bottom-sheet";
-import { BookOpen, Check, Sparkles } from "lucide-react-native";
+import { BookOpen, Check, ChevronRight, Sparkles } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
@@ -44,13 +44,11 @@ export const VibrateActionBottomSheet = forwardRef<
   const { theme } = useAppTheme();
   const insets = useSafeAreaInsets();
   const styles = createStyles(theme);
-  const snapPoints = useMemo(() => ["65%"], []);
 
   return (
     <BottomSheetModal
       ref={ref}
-      snapPoints={snapPoints}
-      enableDynamicSizing={false}
+      enableDynamicSizing={true}
       backgroundStyle={styles.bottomSheetBackground}
       handleIndicatorStyle={styles.bottomSheetHandle}
       backdropComponent={(props) => (
@@ -62,8 +60,8 @@ export const VibrateActionBottomSheet = forwardRef<
         />
       )}
     >
-      <BottomSheetScrollView
-        contentContainerStyle={[
+      <BottomSheetView
+        style={[
           styles.sheetContent,
           { paddingBottom: Math.max(insets.bottom, theme.spacing.lg) + theme.spacing.md },
         ]}
@@ -113,27 +111,57 @@ export const VibrateActionBottomSheet = forwardRef<
               <Text style={styles.fieldLabel}>
                 Enviar palavra fraterna (1 por dia)
               </Text>
-              <View style={styles.supportOptionsGrid}>
-                {PRAYER_SUPPORT_OPTIONS.map((opt) => {
+              <View style={styles.supportOptionsList}>
+                {PRAYER_SUPPORT_OPTIONS.map((opt, index) => {
                   const selected = request.todaySupportReaction === opt.type;
                   const alreadySentToday = Boolean(request.todaySupportReaction);
+                  const isLockedOther = alreadySentToday && !selected;
+                  const isLast = index === PRAYER_SUPPORT_OPTIONS.length - 1;
+
                   return (
                     <TouchableOpacity
                       key={opt.type}
                       style={[
-                        styles.supportOptionBtn,
-                        selected && styles.supportOptionBtnSelected,
+                        styles.supportOptionRow,
+                        isLast && styles.supportOptionRowLast,
                       ]}
                       disabled={alreadySentToday || isSendingSupport}
                       onPress={() => onSendSupport(request, opt.type)}
-                      activeOpacity={0.75}
+                      activeOpacity={0.7}
                     >
-                      <SupportReactionIcon
-                        type={opt.type}
-                        size={14}
-                        color={theme.colors.primary}
-                      />
-                      <Text style={styles.supportOptionText}>{opt.label}</Text>
+                      <View
+                        style={[
+                          styles.supportOptionIconCircle,
+                          selected && styles.supportOptionIconCircleSelected,
+                          isLockedOther && styles.supportOptionIconCircleDisabled,
+                        ]}
+                      >
+                        <SupportReactionIcon
+                          type={opt.type}
+                          size={16}
+                          color={
+                            selected
+                              ? theme.colors.success
+                              : isLockedOther
+                                ? theme.colors.muted
+                                : theme.colors.primary
+                          }
+                        />
+                      </View>
+                      <Text
+                        style={[
+                          styles.supportOptionText,
+                          selected && styles.supportOptionTextSelected,
+                          isLockedOther && styles.supportOptionTextDisabled,
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                      {selected ? (
+                        <Check size={18} color={theme.colors.success} />
+                      ) : !alreadySentToday ? (
+                        <ChevronRight size={18} color={theme.colors.textSecondary} />
+                      ) : null}
                     </TouchableOpacity>
                   );
                 })}
@@ -141,7 +169,7 @@ export const VibrateActionBottomSheet = forwardRef<
             </View>
           </>
         ) : null}
-      </BottomSheetScrollView>
+      </BottomSheetView>
     </BottomSheetModal>
   );
 });

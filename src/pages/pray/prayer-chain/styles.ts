@@ -570,28 +570,43 @@ export const createStyles = (theme: ITheme) =>
       borderRadius: theme.radius.full,
       backgroundColor: theme.colors.primary,
     },
-    supportOptionsGrid: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: theme.spacing.sm,
+    supportOptionsList: {
+      marginTop: theme.spacing.xs,
     },
-    supportOptionBtn: {
+    supportOptionRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: theme.spacing.xs,
-      paddingHorizontal: theme.spacing.md,
+      gap: theme.spacing.md,
       paddingVertical: theme.spacing.sm,
-      borderRadius: theme.radius.md,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      backgroundColor: theme.colors.card,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.colors.border,
     },
-    supportOptionBtnSelected: {
-      borderColor: theme.colors.primary,
-      backgroundColor: `${theme.colors.primary}18`,
+    supportOptionRowLast: {
+      borderBottomWidth: 0,
+    },
+    supportOptionIconCircle: {
+      width: 36,
+      height: 36,
+      borderRadius: theme.radius.full,
+      backgroundColor: `${theme.colors.primary}12`,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    supportOptionIconCircleSelected: {
+      backgroundColor: `${theme.colors.success}18`,
+    },
+    supportOptionIconCircleDisabled: {
+      backgroundColor: `${theme.colors.muted}15`,
     },
     supportOptionText: {
-      ...theme.text("xs", "semibold", theme.colors.text),
+      ...theme.text("md", "regular", theme.colors.text),
+      flex: 1,
+    },
+    supportOptionTextSelected: {
+      ...theme.text("md", "semibold", theme.colors.success),
+    },
+    supportOptionTextDisabled: {
+      ...theme.text("md", "regular", theme.colors.muted),
     },
     // Tela Create
     createContent: {

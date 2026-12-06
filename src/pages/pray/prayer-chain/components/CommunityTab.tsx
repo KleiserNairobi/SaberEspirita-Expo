@@ -136,6 +136,7 @@ export function CommunityTab() {
     try {
       const updated = await vibrateMutation.mutateAsync(item.id);
       setSelectedRequest(updated);
+      vibrateSheetRef.current?.dismiss();
     } catch (error: any) {
       const msg =
         error?.response?.data?.message || "Não foi possível registrar a vibração agora.";
