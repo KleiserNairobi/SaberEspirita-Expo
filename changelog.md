@@ -2,6 +2,23 @@
 
 Este documento registra todas as alterações relevantes do projeto a partir da versão 2.0.0.
 
+## [2.0.24-ota.4] - 2026-12-10 (Mural de Preces, Caderno de Vibrações e Evoluções de Estudo)
+
+### Adicionado / Aprimorado
+
+- **Mural de Preces e Caderno de Vibrações (`PrayerChainScreen`, `prayerChainApiService`, `usePrayerChain`, `vibrationNotebookStore`)**:
+  - Implementado o novo recurso de Corrente / Mural de Preces integrado à aba Ore, com abas dedicadas para Comunidade, Minhas Preces e Caderno de Vibrações.
+  - Adicionados fluxos completos de criação de pedidos, vibração e envio de palavras fraternas com lista compacta, auto-dismiss, auto-scroll no acervo e sincronização da prece diária do caderno.
+  - Padronizados botões, avatares, microcopy, `BottomSheetMessage` e notificações internas do módulo.
+- **Slides com Imagens e Experiência de Estudo (`SlideImageCard`, `ZoomableImage`, `LessonPlayer`, `CourseDetailsScreen`, `ComingSoonSection`)**:
+  - Adicionada exibição de imagens didáticas nos slides das aulas com suporte a ampliação e correção do desaparecimento de imagens no Android.
+  - Exibido o card "Antes de começar" (pré-requisitos) e restaurados os objetivos da série na tela de detalhes do curso.
+  - Removidos mocks locais de cursos (incluindo *Nosso Lar*) para consumo direto dos dados reais da API.
+  - Ajustados hierarquia tipográfica do player de aulas, degradê e descrição curta no card "Em breve", normalização de acentos em `difficultyLevel` e exibição/fallback da média de avaliações dos cursos.
+- **Autenticação e Conversa (`authApiService`, `ChatScreen`)**:
+  - Corrigido o envio de `deviceId` no login social com Apple.
+  - Adicionado suporte a conversa premium.
+
 ## [2.0.24-ota.3] - 2026-11-14 (Gestão de Cursos em Rascunho e Perfil Pedagógico)
 
 ### Adicionado / Aprimorado
