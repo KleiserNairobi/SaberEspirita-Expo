@@ -207,27 +207,32 @@ export const quizApiService = {
         ? data.data
         : [];
 
-      return rawList.map((cat: any) => {
-        const questionCount =
-          cat.questionCount ?? cat.totalQuestions ?? cat.question_count ?? cat.questions_count ?? 0;
-        const subcategoryCount =
-          (cat.subcategoryCount ??
-            cat.subcategoriesCount ??
-            cat.totalSubcategories ??
-            cat.subcategories_count ??
-            cat.total_subcategories ??
-            (Array.isArray(cat.subcategories) ? cat.subcategories.length : 0)) ||
-          (questionCount > 0 ? Math.max(1, Math.round(questionCount / 15)) : 10);
+      return rawList
+        .filter((cat: any) => {
+          const catIdUpper = String(cat.id || cat.categoryId || "").toUpperCase();
+          return catIdUpper !== "DAILY" && catIdUpper !== "COURSE";
+        })
+        .map((cat: any) => {
+          const questionCount =
+            cat.questionCount ?? cat.totalQuestions ?? cat.question_count ?? cat.questions_count ?? 0;
+          const subcategoryCount =
+            (cat.subcategoryCount ??
+              cat.subcategoriesCount ??
+              cat.totalSubcategories ??
+              cat.subcategories_count ??
+              cat.total_subcategories ??
+              (Array.isArray(cat.subcategories) ? cat.subcategories.length : 0)) ||
+            (questionCount > 0 ? Math.max(1, Math.round(questionCount / 15)) : 10);
 
-        return {
-          ...cat,
-          id: String(cat.id || cat.categoryId || ""),
-          name: cat.name || cat.title || "",
-          questionCount,
-          subcategoryCount,
-          icon: cat.icon || "",
-        };
-      });
+          return {
+            ...cat,
+            id: String(cat.id || cat.categoryId || ""),
+            name: cat.name || cat.title || "",
+            questionCount,
+            subcategoryCount,
+            icon: cat.icon || "",
+          };
+        });
     } catch (error) {
       console.warn("quizApiService: Erro ao buscar categorias:", error);
       throw error;
@@ -245,12 +250,21 @@ export const quizApiService = {
       );
       const data = response.data;
       if (!data) return [];
-      if (Array.isArray(data)) return data;
-      if (Array.isArray(data.subcategories)) return data.subcategories;
-      if (Array.isArray(data.content)) return data.content;
-      if (Array.isArray(data.items)) return data.items;
-      if (Array.isArray(data.data)) return data.data;
-      return [];
+      const list = Array.isArray(data)
+        ? data
+        : Array.isArray(data.subcategories)
+        ? data.subcategories
+        : Array.isArray(data.content)
+        ? data.content
+        : Array.isArray(data.items)
+        ? data.items
+        : Array.isArray(data.data)
+        ? data.data
+        : [];
+      return list.filter((sub: any) => {
+        const qCount = sub.questionCount ?? sub.question_count ?? 0;
+        return qCount > 0 && sub.description !== "Subcategoria de Quizzes";
+      });
     } catch (error) {
       console.warn(`quizApiService: Erro ao buscar subcategorias (${categoryId}):`, error);
       throw error;
@@ -453,9 +467,12 @@ export const quizApiService = {
       };
     }
 
-    // Salvar o histórico de submissão no MMKV local isolado pelo usuário atual
+    // Salvar o histórico de submissão no MMKV local isolado pelo usuário atual (apenas quizzes gerais e diários)
     try {
-      if (payload.subcategoryId || quizId) {
+      const isLessonSubmission =
+        payload.quizType?.toLowerCase() === "lesson" ||
+        payload.categoryId?.toUpperCase() === "COURSE";
+      if (!isLessonSubmission && (payload.subcategoryId || quizId)) {
         const uid = useAuthStore.getState().user?.uid || "guest";
         const key = this.getHistoryStorageKey(uid);
         const localHistory = Storage.load<IQuizHistory[]>(key) || [];
@@ -564,6 +581,11 @@ export const quizApiService = {
       if (Array.isArray(history) && history.length > 0) {
         const map: Record<string, string[]> = {};
         for (const item of history) {
+          const catUpper = item.categoryId?.toUpperCase();
+          const typeUpper = item.quizType?.toUpperCase();
+          if (typeUpper === "LESSON" || catUpper === "COURSE" || catUpper === "DAILY") {
+            continue;
+          }
           if (item.completed && item.subcategoryId) {
             const keys = [
               item.categoryId,

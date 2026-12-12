@@ -151,8 +151,10 @@ export function StandardQuizScreen() {
     navigation.goBack();
   }
 
-  if (!isLoading && !quiz) {
-    const errorColor = theme.colors.error || "#C94B4B";
+  const hasQuestions = Boolean(quiz?.questions && quiz.questions.length > 0);
+
+  if (!isLoading && (!quiz || !hasQuestions)) {
+    const errorColor = theme.colors.error;
     const bgIconColor = errorColor + "15";
 
     return (
@@ -180,7 +182,7 @@ export function StandardQuizScreen() {
               onPress={handleStop}
               variant="primary"
               fullWidth
-              icon={<ArrowLeft size={18} color="white" style={{ marginRight: 8 }} />}
+              icon={<ArrowLeft size={18} color={theme.colors.onPrimary} style={styles.backIcon} />}
             />
           </View>
         </View>
@@ -188,7 +190,7 @@ export function StandardQuizScreen() {
     );
   }
 
-  if (isLoading || !quiz) {
+  if (isLoading || !quiz || !hasQuestions) {
     return (
       <SafeAreaView
         style={[styles.container, { backgroundColor: theme.colors.background }]}
@@ -241,7 +243,7 @@ const createStyles = (theme: ITheme) =>
     },
     loadingText: {
       ...theme.text("md", "medium", theme.colors.textSecondary),
-      marginTop: 16,
+      marginTop: theme.spacing.md,
     },
     errorContainer: {
       flex: 1,
@@ -256,19 +258,22 @@ const createStyles = (theme: ITheme) =>
       borderRadius: theme.radius.lg,
       padding: theme.spacing.xl,
       alignItems: "center",
-      ...theme.shadows.md,
       position: "relative",
       overflow: "hidden",
       borderWidth: 1,
       borderColor: theme.colors.border,
+      elevation: 0,
     },
     iconWrapper: {
       width: 72,
       height: 72,
-      borderRadius: 36,
+      borderRadius: theme.radius.full,
       justifyContent: "center",
       alignItems: "center",
       marginBottom: theme.spacing.lg,
+    },
+    backIcon: {
+      marginRight: theme.spacing.sm,
     },
     title: {
       ...theme.text("xl", "bold", theme.colors.text),

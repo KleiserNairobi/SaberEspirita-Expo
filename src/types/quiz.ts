@@ -5,6 +5,7 @@ export interface IQuiz {
   id: string;
   idCategory: string;
   idSubcategory: string;
+  quizType?: string;
   categoryName?: string;
   subcategoryName?: string;
   subcategorySubtitle?: string;
@@ -66,6 +67,7 @@ export interface IQuizHistory {
   categoryId: string;
   subcategoryId: string;
   quizId: string;
+  quizType?: string;
   title: string; // Nome da categoria
   subtitle: string; // Nome da subcategoria
   completed: boolean;
