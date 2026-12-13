@@ -2,6 +2,13 @@
 
 Este documento registra todas as alterações relevantes do projeto a partir da versão 2.0.0.
 
+## [2.0.24-ota.5] - 2026-12-13 (Ajuste de microcopy no Mural de Preces)
+
+### Aprimorado
+
+- **Mural de Preces (`CreatePrayerRequestScreen`, `MyPrayersTab`, `NotificationsScreen`)**:
+  - Substituído o rótulo do botão de confirmação dos modais de publicação de pedido e envio de gratidão de `"Amém"` para `"Assim Seja"`.
+
 ## [2.0.24-ota.4] - 2026-12-10 (Mural de Preces, Caderno de Vibrações e Evoluções de Estudo)
 
 ### Adicionado / Aprimorado

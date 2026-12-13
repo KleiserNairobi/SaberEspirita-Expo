@@ -430,7 +430,7 @@ export function NotificationsScreen({ navigation }: Props) {
                               title: "Gratidão enviada",
                               message: "Os irmãos que vibraram por você receberam seu agradecimento.",
                               primaryButton: {
-                                label: "Amém",
+                                label: "Assim Seja",
                                 onPress: () => bottomSheetRef.current?.dismiss(),
                               },
                             });

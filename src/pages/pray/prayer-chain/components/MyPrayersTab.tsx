@@ -103,7 +103,7 @@ export function MyPrayersTab() {
         message:
           "Os irmãos que vibraram por este pedido foram notificados com seu agradecimento.",
         primaryButton: {
-          label: "Amém",
+          label: "Assim Seja",
           onPress: () => messageSheetRef.current?.dismiss(),
         },
       });

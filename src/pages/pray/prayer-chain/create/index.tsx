@@ -192,7 +192,7 @@ export function CreatePrayerRequestScreen() {
         title: "Pedido publicado",
         message: "Seu pedido já está publicado no Mural de Preces.",
         primaryButton: {
-          label: "Amém",
+          label: "Assim Seja",
           onPress: () => {
             messageSheetRef.current?.dismiss();
             navigation.goBack();
