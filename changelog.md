@@ -2,6 +2,16 @@
 
 Este documento registra todas as alterações relevantes do projeto a partir da versão 2.0.0.
 
+## [2.0.24-ota.6] - 2026-12-15 (Blindagem de Histórico, Cache e Sincronização de Quizzes)
+
+### Corrigido / Aprimorado
+
+- **Histórico e Progresso de Quizzes (`quizApiService`, `FixHomeScreen`, `StandardQuizScreen`, `DailyQuizScreen`)**:
+  - Eliminada a colisão entre registros legados de exercícios de aula (`LESSON`) e quizzes gerais (`GENERAL`) com o mesmo `subcategoryId` durante a mesclagem do histórico local, evitando o desmarcamento de quizzes concluídos e quedas na porcentagem das categorias.
+  - Separado o espelho remoto confirmado (`quiz_remote_history_cache`) das pendências estritamente offline (`synced: false`), evitando que falhas temporárias de rede sobrescrevam o histórico válido ou que questões puladas (`selectedIndex: -1`) sejam contabilizadas como acerto no fallback local.
+  - Padronizado o envio explícito de `quizType` (`"general"` / `"daily"`), a invalidação de `QUIZ_KEYS.history()`, a restrição do fallback da Home para registros `GENERAL`, a proteção contra quizzes diários sem questões e o padrão flat sem sombras/cores fixas no card de erro de `DailyQuizScreen`.
+  - Atualizado `cacheConfig.buster` do React Query em `App.tsx` para invalidar apenas caches antigos de consultas (mantendo `auth-storage` intacto).
+
 ## [2.0.24-ota.5] - 2026-12-13 (Ajuste de microcopy no Mural de Preces)
 
 ### Aprimorado
