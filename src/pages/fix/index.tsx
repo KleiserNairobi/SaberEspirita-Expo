@@ -22,6 +22,7 @@ import {
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { useResponsiveLayout } from "@/hooks/useResponsiveLayout";
 import { FixStackParamList } from "@/routers/types";
+import { inferQuizHistoryType } from "@/services/api/quizApiService";
 import { useAuthStore } from "@/stores/authStore";
 
 import { CategoryCard } from "./components/CategoryCard";
@@ -98,6 +99,7 @@ export default function FixHomeScreen() {
       .filter(
         (c) =>
           c.id?.toUpperCase() !== "DAILY" &&
+          c.id?.toUpperCase() !== "COURSE" &&
           c.name?.toLowerCase() !== "desafio diário" &&
           c.name?.toLowerCase() !== "desafio diario"
       )
@@ -125,7 +127,7 @@ export default function FixHomeScreen() {
           [];
       }
 
-      // 2. Se o userProgress não retornou itens, tentar cruzar com o quizHistory
+      // 2. Se o userProgress não retornou itens, tentar cruzar com o quizHistory (estritamente GENERAL)
       if (
         completedSubcategories.length === 0 &&
         Array.isArray(quizHistory) &&
@@ -133,13 +135,20 @@ export default function FixHomeScreen() {
       ) {
         const historyCompleted = quizHistory
           .filter((h) => {
-            const hCatId = h.categoryId?.toString().toLowerCase();
-            const hTitle = h.title?.toString().toLowerCase();
-            const cId = category.id?.toString().toLowerCase();
-            const cName = category.name?.toString().toLowerCase();
+            if (inferQuizHistoryType(h) !== "GENERAL") {
+              return false;
+            }
+            const hCatId = h.categoryId?.toString().trim().toLowerCase();
+            const hTitleNorm = h.title
+              ?.toString()
+              .trim()
+              .toUpperCase()
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "");
+            const cId = category.id?.toString().trim().toLowerCase();
             return (
               h.completed &&
-              (hCatId === cId || hTitle === cName || hTitle?.includes(cName || ""))
+              (hCatId === cId || hTitleNorm === catKeyNormalized)
             );
           })
           .map((h) => h.subcategoryId)

@@ -16,6 +16,55 @@ import { useAuthStore } from "@/stores/authStore";
 let pendingHistoryPromise: Promise<IQuizHistory[]> | null = null;
 let pendingDailyStatsPromise: Promise<any> | null = null;
 
+const LESSON_QUIZ_ID_PREFIXES = [
+  "QUIZ-INIC-",
+  "QUIZ-EVAN-",
+  "QUIZ-LEIS-",
+  "QUIZ-MC-",
+  "QUIZ-CI-",
+  "QUIZ-CULTO-",
+  "QUIZ-TP-",
+  "QUIZ-EE-",
+  "QUIZ-OC-",
+  "QUIZ-PI-",
+  "QUIZ-ME-",
+  "QUIZ-MF-",
+  "QUIZ-PE-",
+  "QUIZ-CE-",
+  "QUIZ-CP-",
+  "QUIZ-LE-",
+  "QUIZ-NL-",
+  "QUIZ-EDM-",
+  "EXERCISE-",
+];
+
+export function inferQuizHistoryType(
+  item: Partial<IQuizHistory>
+): "GENERAL" | "LESSON" | "DAILY" {
+  const typeUpper = item.quizType?.trim().toUpperCase();
+  if (typeUpper === "LESSON" || typeUpper === "DAILY" || typeUpper === "GENERAL") {
+    return typeUpper;
+  }
+
+  const catUpper = item.categoryId?.trim().toUpperCase() || "";
+  const subUpper = item.subcategoryId?.trim().toUpperCase() || "";
+  const quizUpper = item.quizId?.trim().toUpperCase() || "";
+
+  if (catUpper === "DAILY" || subUpper.startsWith("DAILY") || quizUpper.startsWith("DAILY")) {
+    return "DAILY";
+  }
+
+  if (
+    catUpper === "COURSE" ||
+    quizUpper.includes("-AULA-") ||
+    LESSON_QUIZ_ID_PREFIXES.some((prefix) => quizUpper.startsWith(prefix))
+  ) {
+    return "LESSON";
+  }
+
+  return "GENERAL";
+}
+
 function parseSingleAlternative(item: any): string {
   if (item === null || item === undefined) return "";
   if (typeof item === "string") return item.trim();
@@ -331,11 +380,19 @@ export const quizApiService = {
   },
 
   /**
-   * Retorna a chave do MMKV para histórico de quizzes isolada por usuário.
+   * Retorna a chave do MMKV para histórico local (pendências offline) isolada por usuário.
    */
   getHistoryStorageKey(userId?: string): string {
     const uid = userId || useAuthStore.getState().user?.uid || "guest";
     return `quiz_local_history_${uid}`;
+  },
+
+  /**
+   * Retorna a chave do MMKV para cache do histórico remoto já confirmado no backend.
+   */
+  getRemoteHistoryCacheKey(userId?: string): string {
+    const uid = userId || useAuthStore.getState().user?.uid || "guest";
+    return `quiz_remote_history_cache_${uid}`;
   },
 
   /**
@@ -436,6 +493,7 @@ export const quizApiService = {
     payload: IQuizSubmitPayload
   ): Promise<IQuizSubmitResult> {
     let result: IQuizSubmitResult;
+    let submittedToServer = false;
 
     try {
       const response = await apiClient.post<IQuizSubmitResult>(
@@ -444,69 +502,126 @@ export const quizApiService = {
       );
       if (response.data) {
         result = response.data;
+        submittedToServer = true;
       } else {
         throw new Error("Sem dados na resposta de submitQuiz");
       }
     } catch (error) {
       console.warn(`quizApiService: Erro ao submeter quiz ${quizId}, gerando resultado local:`, error);
       const totalQuestions = payload.answers?.length || 0;
-      const correctAnswers = payload.answers?.filter(
-        (a) => a.selectedIndex !== null && a.selectedIndex !== undefined
-      ).length || 0;
-      const percentage = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
+      const answeredCount =
+        payload.answers?.filter(
+          (a) =>
+            a.selectedIndex !== null &&
+            a.selectedIndex !== undefined &&
+            a.selectedIndex >= 0
+        ).length || 0;
+      const percentage =
+        totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
 
       result = {
         quizId,
         score: percentage,
         totalQuestions,
-        correctAnswers,
+        correctAnswers: answeredCount,
         percentage,
-        earnedPoints: percentage * 10,
-        level: percentage >= 90 ? "Ótimo" : percentage >= 70 ? "Bom" : percentage >= 50 ? "Regular" : "Fraco",
+        earnedPoints: 0,
+        level:
+          percentage >= 90
+            ? "Ótimo"
+            : percentage >= 70
+            ? "Bom"
+            : percentage >= 50
+            ? "Regular"
+            : "Fraco",
         completedAt: new Date().toISOString(),
       };
+    } finally {
+      pendingHistoryPromise = null;
     }
 
-    // Salvar o histórico de submissão no MMKV local isolado pelo usuário atual (apenas quizzes gerais e diários)
+    // Atualizar caches MMKV locais isolados pelo usuário atual (nunca toca em auth-storage)
     try {
-      const isLessonSubmission =
-        payload.quizType?.toLowerCase() === "lesson" ||
-        payload.categoryId?.toUpperCase() === "COURSE";
-      if (!isLessonSubmission && (payload.subcategoryId || quizId)) {
-        const uid = useAuthStore.getState().user?.uid || "guest";
-        const key = this.getHistoryStorageKey(uid);
-        const localHistory = Storage.load<IQuizHistory[]>(key) || [];
-        const newHistoryItem: IQuizHistory = {
-          id: result.historyId || quizId,
-          userId: uid,
-          categoryId: payload.categoryId || "",
-          subcategoryId: payload.subcategoryId || quizId,
-          quizId: quizId,
-          title: payload.categoryId || "Quiz",
-          subtitle: payload.subcategoryId || "Subcategoria",
-          completed: true,
-          score: result.percentage || result.score || 0,
-          totalQuestions: result.totalQuestions || 0,
-          correctAnswers: result.correctAnswers || 0,
-          percentage: result.percentage || result.score || 0,
-          level: result.level || "Bom",
-          completedAt: new Date(),
-        };
+      const uid = useAuthStore.getState().user?.uid || "guest";
+      const resolvedType = inferQuizHistoryType({
+        quizType: payload.quizType,
+        categoryId: payload.categoryId,
+        subcategoryId: payload.subcategoryId,
+        quizId,
+      });
 
-        const existingIndex = localHistory.findIndex(
-          (h) => h.subcategoryId === newHistoryItem.subcategoryId || h.quizId === quizId
-        );
+      const serverHistory = (result as any)?.history as IQuizHistory | undefined;
+      const newHistoryItem: IQuizHistory = serverHistory
+        ? {
+            ...serverHistory,
+            quizType: serverHistory.quizType || resolvedType,
+          }
+        : {
+            id: result.historyId || `${resolvedType}_${quizId}_${Date.now()}`,
+            userId: uid,
+            categoryId: payload.categoryId || "",
+            subcategoryId: payload.subcategoryId || quizId,
+            quizId,
+            quizType: resolvedType,
+            title: payload.categoryId || "Quiz",
+            subtitle: payload.subcategoryId || "Subcategoria",
+            completed: true,
+            score: result.percentage || result.score || 0,
+            totalQuestions: result.totalQuestions || 0,
+            correctAnswers: result.correctAnswers || 0,
+            percentage: result.percentage || result.score || 0,
+            level: result.level || "Bom",
+            completedAt: new Date(),
+          };
 
-        if (existingIndex >= 0) {
-          localHistory[existingIndex] = newHistoryItem;
-        } else {
-          localHistory.push(newHistoryItem);
+      if (submittedToServer) {
+        // Atualiza o espelho remoto local imediatamente para uso offline futuro
+        const remoteCacheKey = this.getRemoteHistoryCacheKey(uid);
+        const cachedRemote = Storage.load<IQuizHistory[]>(remoteCacheKey) || [];
+        const dedupedRemote = [
+          newHistoryItem,
+          ...cachedRemote.filter((h) => h.id !== newHistoryItem.id),
+        ];
+        Storage.save(remoteCacheKey, dedupedRemote);
+
+        // Remove eventual pendência offline antiga desse mesmo quiz/subcategoria
+        const localKey = this.getHistoryStorageKey(uid);
+        const localHistory = Storage.load<IQuizHistory[]>(localKey) || [];
+        if (localHistory.length > 0) {
+          const cleaned = localHistory.filter((h) => {
+            const hType = inferQuizHistoryType(h);
+            if (hType === "LESSON") return false;
+            return !(
+              hType === resolvedType &&
+              (h.quizId === quizId ||
+                (newHistoryItem.subcategoryId &&
+                  h.subcategoryId === newHistoryItem.subcategoryId))
+            );
+          });
+          Storage.save(localKey, cleaned);
         }
-
-        Storage.save(key, localHistory);
+      } else if (resolvedType !== "LESSON" && (payload.subcategoryId || quizId)) {
+        // Fallback offline: guarda apenas tentativa ainda não sincronizada
+        const localKey = this.getHistoryStorageKey(uid);
+        const localHistory = Storage.load<IQuizHistory[]>(localKey) || [];
+        const offlineItem: IQuizHistory & { synced?: boolean } = {
+          ...newHistoryItem,
+          synced: false,
+        };
+        const existingIndex = localHistory.findIndex(
+          (h) =>
+            inferQuizHistoryType(h) === resolvedType &&
+            (h.subcategoryId === offlineItem.subcategoryId || h.quizId === quizId)
+        );
+        if (existingIndex >= 0) {
+          localHistory[existingIndex] = offlineItem;
+        } else {
+          localHistory.push(offlineItem);
+        }
+        Storage.save(localKey, localHistory);
       }
     } catch (e) {
-      console.warn("quizApiService: Erro ao salvar histórico localmente:", e);
+      console.warn("quizApiService: Erro ao atualizar histórico local:", e);
     }
 
     return result;
@@ -514,7 +629,7 @@ export const quizApiService = {
 
   /**
    * Obtém o histórico completo de quizzes resolvidos pelo usuário autenticado.
-   * Deduplica requisições simultâneas em voo e mescla a API com a fonte local isolada por usuário.
+   * Deduplica requisições simultâneas em voo e preserva histórico remoto em cache offline seguro.
    */
   async getUserQuizHistory(): Promise<IQuizHistory[]> {
     if (pendingHistoryPromise) {
@@ -522,7 +637,13 @@ export const quizApiService = {
     }
 
     pendingHistoryPromise = (async () => {
+      const uid = useAuthStore.getState().user?.uid || "guest";
+      const remoteCacheKey = this.getRemoteHistoryCacheKey(uid);
+      const localKey = this.getHistoryStorageKey(uid);
+
       let remoteHistory: IQuizHistory[] = [];
+      let remoteFetchSucceeded = false;
+
       try {
         const response = await apiClient.get<any>("/quizzes/history/me");
         const data = response.data;
@@ -531,30 +652,54 @@ export const quizApiService = {
           else if (Array.isArray(data.history)) remoteHistory = data.history;
           else if (Array.isArray(data.content)) remoteHistory = data.content;
         }
+        remoteFetchSucceeded = true;
+        Storage.save(remoteCacheKey, remoteHistory);
       } catch (error) {
-        console.warn("quizApiService: Erro ao buscar histórico remoto:", error);
+        console.warn("quizApiService: Erro ao buscar histórico remoto, usando cache local:", error);
+        remoteHistory = Storage.load<IQuizHistory[]>(remoteCacheKey) || [];
       }
 
-      // Mesclar apenas com o histórico local pertencente a ESTE usuário
       try {
-        const uid = useAuthStore.getState().user?.uid || "guest";
-        const key = this.getHistoryStorageKey(uid);
-        const localHistory = Storage.load<IQuizHistory[]>(key) || [];
-        if (localHistory.length > 0) {
-          const combinedMap = new Map<string, IQuizHistory>();
-
-          for (const item of localHistory) {
-            const itemKey = item.subcategoryId || item.quizId || item.id || Math.random().toString();
-            combinedMap.set(itemKey, item);
-          }
-
-          for (const item of remoteHistory) {
-            const itemKey = item.subcategoryId || item.quizId || item.id || Math.random().toString();
-            combinedMap.set(itemKey, item);
-          }
-
-          return Array.from(combinedMap.values());
+        const rawLocal = Storage.load<Array<IQuizHistory & { synced?: boolean }>>(localKey) || [];
+        if (rawLocal.length === 0) {
+          return remoteHistory;
         }
+
+        const remoteIds = new Set(remoteHistory.map((r) => r.id).filter(Boolean));
+        const remoteTypedSubKeys = new Set(
+          remoteHistory.map(
+            (r) =>
+              `${inferQuizHistoryType(r)}:${r.subcategoryId || r.quizId || r.id || ""}`
+          )
+        );
+
+        // Mantém no histórico local apenas itens não-LESSON e ainda não presentes no remoto
+        const pendingLocal = rawLocal.filter((item) => {
+          const itemType = inferQuizHistoryType(item);
+          if (itemType === "LESSON") return false;
+          if (item.id && remoteIds.has(item.id)) return false;
+
+          const typedKey = `${itemType}:${item.subcategoryId || item.quizId || item.id || ""}`;
+          // Se o fetch remoto teve sucesso e o item local não é explicitamente offline (synced === false),
+          // o backend é a fonte da verdade e evita que lixo antigo sobrescreva/polua o estado.
+          if (remoteFetchSucceeded && item.synced !== false) {
+            return false;
+          }
+          if (remoteTypedSubKeys.has(typedKey) && item.synced !== false) {
+            return false;
+          }
+          return true;
+        });
+
+        if (remoteFetchSucceeded && pendingLocal.length !== rawLocal.length) {
+          Storage.save(localKey, pendingLocal);
+        }
+
+        if (pendingLocal.length === 0) {
+          return remoteHistory;
+        }
+
+        return [...pendingLocal, ...remoteHistory];
       } catch (e) {
         console.warn("quizApiService: Erro ao mesclar histórico local:", e);
       }
@@ -563,9 +708,7 @@ export const quizApiService = {
     })();
 
     pendingHistoryPromise.finally(() => {
-      setTimeout(() => {
-        pendingHistoryPromise = null;
-      }, 300);
+      pendingHistoryPromise = null;
     });
 
     return pendingHistoryPromise;
@@ -573,7 +716,7 @@ export const quizApiService = {
 
   /**
    * Obtém o mapa de subcategorias concluídas pelo usuário agrupadas por categoria.
-   * Deriva os dados a partir do histórico real do usuário para evitar requisições a rotas inexistentes.
+   * Deriva os dados exclusivamente dos registros GENERAL confirmados/válidos.
    */
   async getUserProgress(_userId?: string): Promise<Record<string, string[]>> {
     try {
@@ -581,9 +724,7 @@ export const quizApiService = {
       if (Array.isArray(history) && history.length > 0) {
         const map: Record<string, string[]> = {};
         for (const item of history) {
-          const catUpper = item.categoryId?.toUpperCase();
-          const typeUpper = item.quizType?.toUpperCase();
-          if (typeUpper === "LESSON" || catUpper === "COURSE" || catUpper === "DAILY") {
+          if (inferQuizHistoryType(item) !== "GENERAL") {
             continue;
           }
           if (item.completed && item.subcategoryId) {

@@ -100,17 +100,22 @@ export function StandardQuizScreen() {
       else if (percentage >= 50) level = "Regular";
 
       const { user } = useAuthStore.getState();
+      const resolvedCategoryId = categoryId || quiz.idCategory;
+      const resolvedSubcategoryId = subcategoryId || quiz.idSubcategory;
+      const resolvedQuizId = quiz.id || resolvedSubcategoryId;
 
-      if (user?.uid && categoryId && subcategoryId) {
-        await quizApiService.submitQuiz(quiz.id, {
-          categoryId,
-          subcategoryId,
+      if (user?.uid && resolvedCategoryId && resolvedSubcategoryId && resolvedQuizId) {
+        await quizApiService.submitQuiz(resolvedQuizId, {
+          categoryId: resolvedCategoryId,
+          subcategoryId: resolvedSubcategoryId,
+          quizType: "general",
           answers: answers.map((a, index) => ({
             questionIndex: index,
             selectedIndex: a.selectedAnswerIndex,
           })),
         });
 
+        queryClient.invalidateQueries({ queryKey: QUIZ_KEYS.history() });
         queryClient.invalidateQueries({ queryKey: QUIZ_KEYS.userProgress(user.uid) });
         queryClient.invalidateQueries({ queryKey: QUIZ_KEYS.detailedStats(user.uid) });
         queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
