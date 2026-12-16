@@ -55,7 +55,7 @@ import { useAuthStore } from "./src/stores/authStore";
 SplashScreen.preventAutoHideAsync();
 
 // React Query Cache Buster (usado para rastreamento de compatibilidade de cache em deploys OTA)
-const cacheConfig = { buster: "2026-12-15-v2.0.24-ota.6" };
+const cacheConfig = { buster: "2026-12-16-v2.0.24-ota.6" };
 
 // Criar QueryClient fora do componente para evitar recriação
 const queryClient = new QueryClient({
@@ -185,10 +185,7 @@ function App() {
         onClose={hideModal}
       />
       {showAnimatedSplash && (
-        <AnimatedSplashScreen
-          isReady={appIsReady}
-          onFinish={handleSplashFinish}
-        />
+        <AnimatedSplashScreen isReady={appIsReady} onFinish={handleSplashFinish} />
       )}
     </View>
   );
