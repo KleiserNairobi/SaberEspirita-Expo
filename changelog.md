@@ -2,7 +2,7 @@
 
 Este documento registra todas as alterações relevantes do projeto a partir da versão 2.0.0.
 
-## [2.0.24-ota.6] - 2026-12-15 (Blindagem de Histórico, Cache e Sincronização de Quizzes)
+## [2.0.24-ota.6] - 2026-12-16 (Blindagem de Histórico, Cache e Sincronização de Quizzes)
 
 ### Corrigido / Aprimorado
 
@@ -30,7 +30,7 @@ Este documento registra todas as alterações relevantes do projeto a partir da 
 - **Slides com Imagens e Experiência de Estudo (`SlideImageCard`, `ZoomableImage`, `LessonPlayer`, `CourseDetailsScreen`, `ComingSoonSection`)**:
   - Adicionada exibição de imagens didáticas nos slides das aulas com suporte a ampliação e correção do desaparecimento de imagens no Android.
   - Exibido o card "Antes de começar" (pré-requisitos) e restaurados os objetivos da série na tela de detalhes do curso.
-  - Removidos mocks locais de cursos (incluindo *Nosso Lar*) para consumo direto dos dados reais da API.
+  - Removidos mocks locais de cursos (incluindo _Nosso Lar_) para consumo direto dos dados reais da API.
   - Ajustados hierarquia tipográfica do player de aulas, degradê e descrição curta no card "Em breve", normalização de acentos em `difficultyLevel` e exibição/fallback da média de avaliações dos cursos.
 - **Autenticação e Conversa (`authApiService`, `ChatScreen`)**:
   - Corrigido o envio de `deviceId` no login social com Apple.
@@ -111,7 +111,7 @@ Este documento registra todas as alterações relevantes do projeto a partir da 
 - **Migração de Assets para WebP e Padronização de Imagens (`expo-image`, `assets/images`)**:
   - Convertido todo o acervo de imagens estáticas (categorias de quiz, capas de meditação por dia da semana, estrelas de avaliação e placeholders) de PNG/JPEG para o formato **WebP**, reduzindo significativamente o tamanho do binário final.
   - Aplicados placeholders dedicados para orientação horizontal (`imgPhH.webp`) e vertical (`imgPhV.webp`) e padronizado o uso do `expo-image` com cache nativo em memória e disco.
-  - Ajustada a margem de respiro (*safe zone*) do ícone adaptativo no Android.
+  - Ajustada a margem de respiro (_safe zone_) do ícone adaptativo no Android.
 - **Otimização do Glossário e UI (`useGlossaryTerms`, `GlossaryCard`, `DailyWisdomCard`)**:
   - Otimizada a indexação e filtragem de termos no Glossário Espírita para resposta instantânea na busca.
   - Atualizado o ícone de expansão de leitura completa para `Maximize2` no card de Gotas de Sabedoria.
@@ -168,9 +168,9 @@ Este documento registra todas as alterações relevantes do projeto a partir da 
   - Implementada `key` dinâmica e reset de rolagem com `ref` no carrossel de cursos ao alternar entre categorias ou termos de busca, garantindo exibição imediata das séries sem dependência de toque ou gesto.
   - Otimizada a revalidação de foco (`useFocusEffect`) para focar exclusivamente no progresso do usuário sem refetch desnecessário do catálogo de cursos.
 - **Separação de Filtros Doutrinários (`ExploreByTheme`)**:
-  - Separadas as categorias *O Livro dos Médiuns* (`LM`) e *O Céu e o Inferno* (`CI`), conferindo títulos, descrições e trilhas individuais para cada obra da Codificação.
+  - Separadas as categorias _O Livro dos Médiuns_ (`LM`) e _O Céu e o Inferno_ (`CI`), conferindo títulos, descrições e trilhas individuais para cada obra da Codificação.
 - **Gestão de Séries do Catálogo (`courseApiService`)**:
-  - Desativado temporariamente o mock da série premium *Nosso Lar — Estudo Guiado* para este release Over-The-Air.
+  - Desativado temporariamente o mock da série premium _Nosso Lar — Estudo Guiado_ para este release Over-The-Air.
 
 ## [2.0.23] - 2026-09-29 (Build 60)
 
@@ -203,16 +203,16 @@ Este documento registra todas as alterações relevantes do projeto a partir da 
   - Implementada a normalização de perguntas de reflexão (`reflections`/`reflectionQuestions`) e fallback robusto para a 1ª pergunta da aula.
   - Repasse automático de `anchorQuestion` e `focusTag` ao navegar para o fórum a partir do currículo e do player.
 - **Privacidade e Anonimato nas Notificações (`NotificationsScreen`, `LessonForumScreen`)**:
-  - Blindada a privacidade de postagens anônimas no fórum: notificações agora exibem *"Um estudante anônimo comentou na aula..."*, evitando que nomes reais sejam expostos nas notificações de outros usuários.
+  - Blindada a privacidade de postagens anônimas no fórum: notificações agora exibem _"Um estudante anônimo comentou na aula..."_, evitando que nomes reais sejam expostos nas notificações de outros usuários.
 - **Formatação do Primeiro Nome na Saudação da Home Estude (`StudyScreen`)**:
-  - Ajustada a saudação para exibir apenas o primeiro nome do estudante (*"Olá, {firstName}!"*), mesmo para usuários cadastrados com nomes compostos.
+  - Ajustada a saudação para exibir apenas o primeiro nome do estudante (_"Olá, {firstName}!"_), mesmo para usuários cadastrados com nomes compostos.
 
 ## [2.0.22-ota.3] - 2026-09-25 (Hot-Update)
 
 ### Corrigido
 
 - **Navegação e Conclusão de Leitura de Reflexões (`ReflectionScreen`)**:
-  - Corrigido o erro de navegação (*"The action 'NAVIGATE' with payload {'name':'MeditateHome'} was not handled by any navigator"*) ao acionar o botão "Finalizei a Leitura".
+  - Corrigido o erro de navegação (_"The action 'NAVIGATE' with payload {'name':'MeditateHome'} was not handled by any navigator"_) ao acionar o botão "Finalizei a Leitura".
   - Substituída a rota hardcoded por retorno dinâmico via `navigation.goBack()`, garantindo que o usuário retorne corretamente para a tela de onde veio (como a aba de Materiais Complementares de um curso, listagens ou home do Medite).
 
 ## [2.0.22-ota.2] - 2026-09-23 (Hot-Update)
@@ -223,7 +223,7 @@ Este documento registra todas as alterações relevantes do projeto a partir da 
   - Migrado o provedor de consultas de `PersistQueryClientProvider` (MMKV) para `QueryClientProvider` em memória, simplificando o ciclo de vida do cache e assegurando dados sempre atualizados entre sessões sem retenção residual de estado obsoleto.
 - **Atualização Automática e Pull-to-Refresh em Subcategorias (`SubcategoriesScreen`)**:
   - Adicionado recarregamento automático (`useFocusEffect`) de subcategorias e progresso do usuário ao navegar ou retornar para a tela.
-  - Implementado suporte a *pull-to-refresh* nativo via `RefreshControl` na listagem de subcategorias.
+  - Implementado suporte a _pull-to-refresh_ nativo via `RefreshControl` na listagem de subcategorias.
 
 ## [2.0.22-ota.1] - 2026-09-22 (Hot-Update)
 
@@ -233,7 +233,7 @@ Este documento registra todas as alterações relevantes do projeto a partir da 
   - Implementada a renderização real de PDF vetorial via `expo-print` utilizando o template canônico de certificados com selo digital e dados formatados.
   - Integrado o upload multipart do PDF gerado diretamente para o Cloudflare R2 / CDN (`certificates/{userId}/{courseId}/{certificateNumber}.pdf`), eliminando completamente o erro 404 ao abrir links compartilhados.
   - Suporte a compartilhamento nativo direto do arquivo PDF (`expo-sharing`) e links web validados no CDN do Saber Espírita.
-  - Incrementado o *React Query Cache Buster* para `"1.0.10"`.
+  - Incrementado o _React Query Cache Buster_ para `"1.0.10"`.
 
 ## [2.0.22] - 2026-09-21 (Build 59)
 
@@ -259,7 +259,7 @@ Este documento registra todas as alterações relevantes do projeto a partir da 
   - Reset inteligente de sessão ao limpar a conversa (`clearChat`), iniciando automaticamente um novo tópico limpo na próxima interação.
   - Tipagens e infraestrutura de histórico de conversas preparadas para o futuro painel Premium.
 - **Cache Buster**:
-  - Incrementado o *React Query Cache Buster* para `"1.0.9"` no `App.tsx` para sincronização limpa das novas propriedades de materiais nos cursos salvos em cache.
+  - Incrementado o _React Query Cache Buster_ para `"1.0.9"` no `App.tsx` para sincronização limpa das novas propriedades de materiais nos cursos salvos em cache.
 
 ## [2.0.20-ota.3] - 2026-09-07 (Hot-Update)
 
@@ -269,14 +269,14 @@ Este documento registra todas as alterações relevantes do projeto a partir da 
   - Sanitizados os identificadores de curso e aula (`courseId` e `lessonId`) com limpeza de espaços em branco residuais no envio para a API REST.
   - Aprimorada a detecção abrangente de visitantes no leitor de aula (`isGuest || !user?.uid`), exibindo adequadamente as orientações de conta sem disparar erros 401/403.
   - Implementado tratamento resiliente de erros na finalização de aulas com opções de **"Tentar Novamente"** e **"Sair Mesmo Assim"**, evitando que oscilações de conexão travem o aluno na tela.
-  - Incrementado o *React Query Cache Buster* para `"1.0.8"` para sincronização limpa do progresso de estudos.
+  - Incrementado o _React Query Cache Buster_ para `"1.0.8"` para sincronização limpa do progresso de estudos.
 
 ## [2.0.20-ota.2] - 2026-09-04 (Hot-Update)
 
 ### Corrigido
 
 - **Cursos Encerrados / Legados no Carrossel (`Carousel/index.tsx`)**:
-  - Desbloqueado o toque no botão dos cards de cursos com status `LEGACY` (ex: Iniciação à Doutrina), permitindo que novos usuários acessem os detalhes e sejam orientados sobre a substituição para *Entendendo o Espiritismo*, enquanto alunos já matriculados continuam concluindo seus estudos normalmente.
+  - Desbloqueado o toque no botão dos cards de cursos com status `LEGACY` (ex: Iniciação à Doutrina), permitindo que novos usuários acessem os detalhes e sejam orientados sobre a substituição para _Entendendo o Espiritismo_, enquanto alunos já matriculados continuam concluindo seus estudos normalmente.
 - **Upload de Fotos de Perfil e Avatares (`EditProfileBottomSheet`, `mediaApiService`, `apiClient`)**:
   - Otimizada a compressão nativa de imagem no ImagePicker (`quality: 0.6`) e ajustado o envio multipart no cliente para evitar conflitos de boundary e sobrecarga de rede.
 
