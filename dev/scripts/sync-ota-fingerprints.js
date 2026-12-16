@@ -18,14 +18,17 @@ const KNOWN_FINGERPRINTS = [
   { platform: 'ios', hash: '8b9977f7589a6f5cd93e62bacd5e48dc3b0e34a2' },
 ];
 
+let lastUuidMs = 0;
+
 function uuidv7() {
-  if (crypto.randomUUID) {
-    return crypto.randomUUID();
+  let now = Date.now();
+  if (now <= lastUuidMs) {
+    now = lastUuidMs + 1;
   }
-  const now = Date.now();
+  lastUuidMs = now;
+
   const bytes = crypto.randomBytes(16);
-  bytes.writeUIntBE(Math.floor(now / 0x100000000), 0, 2);
-  bytes.writeUInt32BE(now >>> 0, 2);
+  bytes.writeUIntBE(now, 0, 6);
   bytes[6] = (bytes[6] & 0x0f) | 0x70;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
   const hex = bytes.toString('hex');
@@ -58,31 +61,59 @@ async function run() {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      sql: 'SELECT * FROM bundles ORDER BY rowid DESC LIMIT 10;',
+      sql: 'SELECT * FROM bundles ORDER BY rowid DESC LIMIT 30;',
     }),
   });
 
   const data = await res.json();
   const bundles = data?.result?.[0]?.results || [];
+  const knownHashSet = new Set(KNOWN_FINGERPRINTS.map((item) => item.hash));
 
   for (const { platform, hash: targetFingerprint } of KNOWN_FINGERPRINTS) {
-    // Acha o bundle original mais recente compilado para essa plataforma
+    // Acha o bundle original mais recente compilado pelo hot-updater para essa plataforma
     const targetVersion = pkg.version;
-    const latestBundle = bundles.find(
-      (b) => b.platform === platform && b.message && b.message.includes(targetVersion)
-    ) || bundles.find((b) => b.platform === platform);
+    const latestBundle =
+      bundles.find(
+        (b) => b.platform === platform && !knownHashSet.has(b.fingerprint_hash)
+      ) ||
+      bundles.find(
+        (b) => b.platform === platform && b.message && b.message.includes(targetVersion)
+      ) ||
+      bundles.find((b) => b.platform === platform);
 
     if (!latestBundle) continue;
 
-    // Verifica se já existe um bundle com esse fingerprint e mesmo file_hash
+    // Verifica se já existe um bundle ativo com esse fingerprint e mesmo file_hash
     const alreadyLinked = bundles.some(
-      (b) => b.platform === platform && b.fingerprint_hash === targetFingerprint && b.file_hash === latestBundle.file_hash
+      (b) =>
+        b.platform === platform &&
+        b.fingerprint_hash === targetFingerprint &&
+        b.file_hash === latestBundle.file_hash &&
+        b.enabled === 1
     );
 
     if (alreadyLinked) {
       console.log(`[sync-ota-fingerprints] Plataforma ${platform} já está vinculada ao fingerprint ${targetFingerprint}.`);
       continue;
     }
+
+    // Desabilita bundles anteriores desse fingerprint para evitar conflito com IDs legados
+    const disableSql = `
+      UPDATE bundles
+      SET enabled = 0
+      WHERE platform = '${platform}'
+        AND fingerprint_hash = '${targetFingerprint}'
+        AND enabled = 1;
+    `;
+
+    await fetch(queryUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ sql: disableSql }),
+    });
 
     // Caso contrário, insere um registro associando aos assets desse bundle mais recente
     const newId = uuidv7();
